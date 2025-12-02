@@ -19,63 +19,117 @@ const months = [
 
 const templates = [
     {
-      template_id: "picture_modern_1",
-      style_category: "Creative/Modern",
-      description: "Bold, two-column layout with dedicated space for a professional profile photograph.",
-      photo_required: true,
-      layout_structure: "Two-Column, Left Sidebar (25%) for Photo, Contact, and Skills.",
+      template_id: "classic_1",
+      style_category: "Classic",
+      description: "Timeless, clean layout focusing on readability and structure.",
+      photo_required: false,
       color_palette: {
-        primary_color: "#009688", // Teal/Cyan
-        secondary_color: "#444444", 
+        primary_color: "#005691", // Navy Blue
+        secondary_color: "#333333", // Dark Gray text
+        background_color: "#FFFFFF" // White
+      },
+      font_suggestions: {
+        header_font: "Georgia", // Classic Serif
+        body_font: "Times New Roman"
+      },
+      design_elements: {
+        border_style: "Minimal Section Dividers",
+        border_color: "#CCCCCC"
+      }
+    },
+    {
+      template_id: "classic_2",
+      style_category: "Classic",
+      description: "A refined, two-column layout with ample white space.",
+      photo_required: false,
+      color_palette: {
+        primary_color: "#5A5A5A", // Medium Gray
+        secondary_color: "#000000", // Black text
+        background_color: "#F9F9F9" // Off-White
+      },
+      font_suggestions: {
+        header_font: "Garamond",
+        body_font: "Arial"
+      },
+      design_elements: {
+        border_style: "Small Left-aligned Icon Line",
+        border_color: "#DDDDDD"
+      }
+    },
+    {
+      template_id: "modern_1",
+      style_category: "Modern",
+      description: "Bold, clean lines with a striking accent color and asymmetric design.",
+      photo_required: true,
+      color_palette: {
+        primary_color: "#FF6F00", // Vibrant Orange
+        secondary_color: "#333333", // Dark Gray
         background_color: "#FFFFFF"
+      },
+      font_suggestions: {
+        header_font: "Open Sans", // Modern Sans-serif
+        body_font: "Lato"
+      },
+      design_elements: {
+        border_style: "None"
+      }
+    },
+    {
+      template_id: "modern_2",
+      style_category: "Modern",
+      description: "Minimalist, utilizing negative space and highly readable sans-serif fonts.",
+      photo_required: false,
+      color_palette: {
+        primary_color: "#2c3e50", // Deep, dark blue
+        secondary_color: "#34495e", // Slightly lighter dark blue
+        background_color: "#F7F7F7"
       },
       font_suggestions: {
         header_font: "Roboto",
         body_font: "Lato"
       },
       design_elements: {
-        divider_style: "Solid Vertical Line Divider",
-        divider_color: "#DDDDDD"
+        border_style: "None",
       }
     },
     {
-      template_id: "formal_corporate_2",
-      style_category: "Formal/Corporate",
-      description: "Strictly professional, single-column structure optimized for ATS and print submissions. No pictures.",
+      template_id: "formal_1",
+      style_category: "Formal",
+      description: "Structured and conservative, optimized for long-form, corporate content.",
       photo_required: false,
-      layout_structure: "Single Column, Traditional Header, Chronological Focus.",
       color_palette: {
-        primary_color: "#1F4E79", // Deep Business Blue
-        secondary_color: "#222222", 
+        primary_color: "#333333", 
+        secondary_color: "#000000", 
         background_color: "#FFFFFF"
       },
       font_suggestions: {
-        header_font: "Times New Roman",
-        body_font: "Garamond"
+        header_font: "Times New Roman", 
+        body_font: "Times New Roman"
       },
       design_elements: {
-        divider_style: "Simple Underlines (HR)",
-        divider_color: "#B0B0B0"
+        layout_structure: "Traditional Single Column, Chronological Focus",
+        divider_style: "Double Horizontal Lines",
+        divider_color: "#333333"
       }
     },
     {
-      template_id: "normal_versatile_3",
-      style_category: "Normal/Versatile",
-      description: "Clean, balanced layout with excellent readability, suitable for most industries. Optional picture.",
-      photo_required: false, // Defaulting to no picture for versatility
-      layout_structure: "Balanced Single Column with Left-Aligned Headings.",
+      template_id: "formal_2",
+      style_category: "Formal",
+      description: "Highly organized, utilizing light borders for data segmentation.",
+      photo_required: false,
       color_palette: {
-        primary_color: "#4CAF50", // Standard Green Accent
+        primary_color: "#004d40", // Dark Teal
         secondary_color: "#333333", 
-        background_color: "#F9F9F9" // Off-white
+        background_color: "#FFFFFB" // Very subtle tint
       },
       font_suggestions: {
         header_font: "Calibri",
-        body_font: "Arial"
+        body_font: "Calibri"
       },
       design_elements: {
-        divider_style: "Small Colored Dots/Icons for Bullets",
-        divider_color: "#4CAF50"
+        layout_structure: "Two-Column, Left Margin for Dates/Titles",
+        divider_style: "Light Gray Boxes/Containers Around Sections",
+        divider_color: "#E0E0E0"
       }
     }
   ];
