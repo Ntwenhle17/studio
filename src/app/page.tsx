@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -15,72 +15,6 @@ const months = [
   'January', 'February', 'March', 'April', 'May', 'June', 
   'July', 'August', 'September', 'October', 'November', 'December'
 ];
-
-const templates = [
-    {
-      "template_id": "classic_1",
-      "style_category": "Classic",
-      "description": "Traditional, highly readable single-column layout with serif fonts.",
-      "color_palette": {
-        "primary_color": "#005691",
-        "secondary_color": "#333333",
-        "background_color": "#FFFFFF"
-      }
-    },
-    {
-      "template_id": "classic_2",
-      "style_category": "Classic",
-      "description": "A refined two-column classic layout, professional and space-efficient.",
-      "color_palette": {
-        "primary_color": "#5A5A5A",
-        "secondary_color": "#000000",
-        "background_color": "#F0F0F0"
-      }
-    },
-    {
-      "template_id": "modern_1",
-      "style_category": "Modern",
-      "description": "Bold design with a vibrant accent color and strong visual hierarchy.",
-      "color_palette": {
-        "primary_color": "#FF6F00",
-        "secondary_color": "#333333",
-        "background_color": "#FFFFFF"
-      }
-    },
-    {
-      "template_id": "modern_2",
-      "style_category": "Modern",
-      "description": "Minimalist, utilizing negative space and highly readable sans-serif fonts.",
-      "color_palette": {
-        "primary_color": "#1A237E",
-        "secondary_color": "#000000",
-        "background_color": "#F7F7F7"
-      }
-    },
-    {
-      "template_id": "formal_1",
-      "style_category": "Formal",
-      "description": "Structured and conservative, optimized for long-form, corporate content.",
-      "color_palette": {
-        "primary_color": "#4A4A4A",
-        "secondary_color": "#111111",
-        "background_color": "#FFFFFF"
-      }
-    },
-    {
-      "template_id": "formal_2",
-      "style_category": "Formal",
-      "description": "Highly organized, utilizing light borders for data segmentation.",
-      "color_palette": {
-        "primary_color": "#004D40",
-        "secondary_color": "#212121",
-        "background_color": "#FFFFFB"
-      }
-    }
-];
-
-const serifFonts = [ "Times New Roman", "Georgia", "Garamond", "Palatino Linotype", "Cambria" ];
-const sansSerifFonts = [ "Arial", "Calibri", "Lato", "Open Sans", "Roboto" ];
 
 export default function ResumeBuilderPage() {
   const [resumeData, setResumeData] = useState({
@@ -116,25 +50,9 @@ export default function ResumeBuilderPage() {
       }
     ]
   });
-  const [selectedTemplate, setSelectedTemplate] = useState(templates[0]);
-  const [accentColor, setAccentColor] = useState(selectedTemplate.color_palette.primary_color);
-  const [showBorders, setShowBorders] = useState(false);
-  const [font, setFont] = useState('Arial');
   const [jobDescription, setJobDescription] = useState('');
   const [analysisResult, setAnalysisResult] = useState<MatchAnalysis | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
-
-  useEffect(() => {
-    setAccentColor(selectedTemplate.color_palette.primary_color);
-  }, [selectedTemplate]);
-
-
-  const handleTemplateChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const template = templates.find(t => t.template_id === e.target.value);
-    if (template) {
-      setSelectedTemplate(template);
-    }
-  };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { id, value } = e.target;
@@ -210,67 +128,11 @@ export default function ResumeBuilderPage() {
     }
   };
 
-
   return (
     <div className="grid md:grid-cols-2 min-h-screen">
       <div className="bg-gray-50 dark:bg-gray-900 p-8 overflow-y-auto">
         <div className="max-w-2xl mx-auto">
           <h1 className="text-3xl font-bold mb-6">Resume Builder</h1>
-
-          <Card className="mb-6">
-            <CardHeader>
-              <CardTitle>Style</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <Label htmlFor="template-select">Template</Label>
-                <select 
-                  id="template-select"
-                  value={selectedTemplate.template_id} 
-                  onChange={handleTemplateChange}
-                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-                >
-                  {templates.map(t => <option key={t.template_id} value={t.template_id}>{t.style_category} - {t.description}</option>)}
-                </select>
-              </div>
-              <div>
-                <Label htmlFor="font-select">Font</Label>
-                <select
-                  id="font-select"
-                  value={font}
-                  onChange={(e) => setFont(e.target.value)}
-                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-                >
-                  <optgroup label="Serif">
-                    {serifFonts.map(f => <option key={f} value={f}>{f}</option>)}
-                  </optgroup>
-                  <optgroup label="Sans-Serif">
-                    {sansSerifFonts.map(f => <option key={f} value={f}>{f}</option>)}
-                  </optgroup>
-                </select>
-              </div>
-              <div>
-                <Label htmlFor="accent-color">Accent Color</Label>
-                <Input 
-                  id="accent-color"
-                  type="color" 
-                  value={accentColor} 
-                  onChange={(e) => setAccentColor(e.target.value)} 
-                  className="w-full h-10 p-1"
-                />
-              </div>
-              <div className="flex items-center space-x-2">
-                <input
-                  type="checkbox"
-                  id="show-borders"
-                  checked={showBorders}
-                  onChange={(e) => setShowBorders(e.target.checked)}
-                  className="h-4 w-4"
-                />
-                <Label htmlFor="show-borders">Show Borders</Label>
-              </div>
-            </CardContent>
-          </Card>
 
           <Card className="mb-6">
             <CardHeader>
@@ -504,34 +366,27 @@ export default function ResumeBuilderPage() {
       <div className="p-8 bg-white dark:bg-black overflow-y-auto">
         <div 
           className="max-w-4xl mx-auto"
-          style={{ 
-            '--primary-color': accentColor,
-            '--secondary-color': selectedTemplate.color_palette.secondary_color,
-            '--background-color': selectedTemplate.color_palette.background_color,
-            fontFamily: font,
-          } as React.CSSProperties}
         >
           <div 
-            className={`bg-white dark:bg-gray-950 shadow-lg rounded-lg p-8 mb-8 ${showBorders ? 'border' : ''}`}
-            style={{ backgroundColor: 'var(--background-color)' }}
+            className="bg-white dark:bg-gray-950 shadow-lg rounded-lg p-8 mb-8"
           >
             <header className='text-center mb-6'>
-                <h2 className="text-3xl font-bold" style={{ color: 'var(--primary-color)' }}>{resumeData.name}</h2>
-                <p className="text-sm" style={{ color: 'var(--secondary-color)' }}>
+                <h2 className="text-3xl font-bold text-blue-800">{resumeData.name}</h2>
+                <p className="text-sm text-gray-600">
                     {resumeData.contact.email} | {resumeData.contact.phone} | {resumeData.contact.location}
                 </p>
             </header>
             
             <section className='mb-6'>
-                <h3 className="font-bold text-lg mb-2 border-b-2" style={{ borderColor: 'var(--primary-color)', color: 'var(--primary-color)' }}>Summary</h3>
-                <p className="text-sm" style={{ color: 'var(--secondary-color)' }}>{resumeData.summary}</p>
+                <h3 className="font-bold text-lg mb-2 border-b-2 border-blue-800 text-blue-800">Summary</h3>
+                <p className="text-sm text-gray-700">{resumeData.summary}</p>
             </section>
             
             <section className='mb-6'>
-                <h3 className="font-bold text-lg mb-2 border-b-2" style={{ borderColor: 'var(--primary-color)', color: 'var(--primary-color)' }}>Skills</h3>
+                <h3 className="font-bold text-lg mb-2 border-b-2 border-blue-800 text-blue-800">Skills</h3>
                 <div className="flex flex-wrap gap-2">
                     {resumeData.skills.map(skill => (
-                        <span key={skill} className="text-sm px-3 py-1 rounded-full" style={{ backgroundColor: 'var(--primary-color)', color: 'white'}}>
+                        <span key={skill} className="text-sm px-3 py-1 rounded-full bg-blue-800 text-white">
                             {skill}
                         </span>
                     ))}
@@ -539,9 +394,9 @@ export default function ResumeBuilderPage() {
             </section>
 
             <section className='mb-6'>
-                <h3 className="font-bold text-lg mb-2 border-b-2" style={{ borderColor: 'var(--primary-color)', color: 'var(--primary-color)' }}>Experience</h3>
+                <h3 className="font-bold text-lg mb-2 border-b-2 border-blue-800 text-blue-800">Experience</h3>
                 {resumeData.experience.map((exp, i) => (
-                <div key={`exp-${i}`} className="text-sm mb-4" style={{ color: 'var(--secondary-color)' }}>
+                <div key={`exp-${i}`} className="text-sm mb-4 text-gray-700">
                     <div className="flex justify-between">
                     <p className="font-semibold">{exp.job_title}</p>
                     <p className="text-gray-500">{exp.start_month.substring(0,3)} {exp.start_year} - {exp.end_month.substring(0,3)} {exp.end_year}</p>
@@ -555,9 +410,9 @@ export default function ResumeBuilderPage() {
             </section>
             
             <section>
-                <h3 className="font-bold text-lg mb-2 border-b-2" style={{ borderColor: 'var(--primary-color)', color: 'var(--primary-color)' }}>Education</h3>
+                <h3 className="font-bold text-lg mb-2 border-b-2 border-blue-800 text-blue-800">Education</h3>
                 {resumeData.education.map((edu, i) => (
-                <div key={`edu-${i}`} className="text-sm mb-2" style={{ color: 'var(--secondary-color)' }}>
+                <div key={`edu-${i}`} className="text-sm mb-2 text-gray-700">
                     <div className="flex justify-between">
                     <p className="font-semibold">{edu.qualification}</p>
                     <p className="text-gray-500">{edu.start_month.substring(0,3)} {edu.start_year} - {edu.end_month.substring(0,3)} {edu.end_year}</p>
