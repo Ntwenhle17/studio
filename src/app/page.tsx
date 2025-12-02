@@ -305,13 +305,13 @@ export default function ResumeBuilderPage() {
                                   <div>
                                     <h4 className="font-semibold mb-2">Strengths</h4>
                                     <ul className="list-disc list-inside text-sm space-y-1">
-                                      {analysisResult.strengths.map((s, i) => <li key={i}>{s.description}</li>)}
+                                      {analysisResult.strengths.map((s, i) => <li key={`strength-${i}`}>{s.description}</li>)}
                                     </ul>
                                   </div>
                                   <div>
                                     <h4 className="font-semibold mb-2">Weaknesses</h4>
                                     <ul className="list-disc list-inside text-sm space-y-1">
-                                      {analysisResult.weaknesses.map((w, i) => <li key={i}>{w.description}</li>)}
+                                      {analysisResult.weaknesses.map((w, i) => <li key={`weakness-${i}`}>{w.description}</li>)}
                                     </ul>
                                   </div>
                                 </div>
@@ -322,7 +322,7 @@ export default function ResumeBuilderPage() {
                           <CardContent>
                             <ul className="space-y-2">
                               {analysisResult.skills_match_detail.map((skill, i) => (
-                                <li key={i} className="flex items-start text-sm">
+                                <li key={`skill-match-${i}`} className="flex items-start text-sm">
                                   {skill.is_matched ? <CircleCheck className="h-4 w-4 text-green-500 mr-2 mt-0.5 shrink-0" /> : <CircleX className="h-4 w-4 text-red-500 mr-2 mt-0.5 shrink-0" />}
                                   <div>
                                     <span className="font-semibold">{skill.skill_or_requirement}: </span>
@@ -339,7 +339,7 @@ export default function ResumeBuilderPage() {
                                 <div>
                                     <h4 className="font-semibold mb-2 flex items-center"><Lightbulb className="h-4 w-4 mr-2" />Content Suggestions</h4>
                                     <ul className="list-disc list-inside text-sm space-y-1 bg-blue-50 p-3 rounded-md">
-                                        {analysisResult.improvement_suggestions.map((s, i) => <li key={i}>{s.suggestion}</li>)}
+                                        {analysisResult.improvement_suggestions.map((s, i) => <li key={`suggestion-${i}`}>{s.suggestion}</li>)}
                                     </ul>
                                 </div>
                             </CardContent>
@@ -402,15 +402,15 @@ export default function ResumeBuilderPage() {
                 <div key={index} className="space-y-2 border p-4 rounded-md">
                    <div>
                     <Label htmlFor={`institution-${index}`}>Institution</Label>
-                    <Input name="institution" value={edu.institution} onChange={(e) => handleEducationChange(e, index)} placeholder="MIT" />
+                    <Input id={`institution-${index}`} name="institution" value={edu.institution} onChange={(e) => handleEducationChange(e, index)} placeholder="MIT" />
                   </div>
                   <div>
                     <Label htmlFor={`qualification-${index}`}>Qualification</Label>
-                    <Input name="qualification" value={edu.qualification} onChange={(e) => handleEducationChange(e, index)} placeholder="M.Sc. Computer Science" />
+                    <Input id={`qualification-${index}`} name="qualification" value={edu.qualification} onChange={(e) => handleEducationChange(e, index)} placeholder="M.Sc. Computer Science" />
                   </div>
                   <div>
                     <Label htmlFor={`location-${index}`}>Location</Label>
-                    <Input name="location" value={edu.location} onChange={(e) => handleEducationChange(e, index)} placeholder="Cambridge, MA" />
+                    <Input id={`location-${index}`} name="location" value={edu.location} onChange={(e) => handleEducationChange(e, index)} placeholder="Cambridge, MA" />
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
@@ -451,16 +451,16 @@ export default function ResumeBuilderPage() {
               {resumeData.experience.map((exp, index) => (
                 <div key={index} className="space-y-2 border p-4 rounded-md">
                    <div>
-                    <Label>Job Title</Label>
-                    <Input name="job_title" value={exp.job_title} onChange={(e) => handleExperienceChange(e, index)} placeholder="Software Engineer" />
+                    <Label htmlFor={`job_title-${index}`}>Job Title</Label>
+                    <Input id={`job_title-${index}`} name="job_title" value={exp.job_title} onChange={(e) => handleExperienceChange(e, index)} placeholder="Software Engineer" />
                   </div>
                   <div>
-                    <Label>Company</Label>
-                    <Input name="company" value={exp.company} onChange={(e) => handleExperienceChange(e, index)} placeholder="Acme Inc." />
+                    <Label htmlFor={`company-${index}`}>Company</Label>
+                    <Input id={`company-${index}`} name="company" value={exp.company} onChange={(e) => handleExperienceChange(e, index)} placeholder="Acme Inc." />
                   </div>
                   <div>
-                    <Label>Location</Label>
-                    <Input name="location" value={exp.location} onChange={(e) => handleExperienceChange(e, index)} placeholder="San Francisco, CA" />
+                    <Label htmlFor={`location-${index}`}>Location</Label>
+                    <Input id={`location-${index}`} name="location" value={exp.location} onChange={(e) => handleExperienceChange(e, index)} placeholder="San Francisco, CA" />
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
@@ -489,8 +489,8 @@ export default function ResumeBuilderPage() {
                     </div>
                   </div>
                    <div>
-                    <Label>Responsibilities</Label>
-                    <Textarea name="responsibilities" value={(exp.responsibilities || []).join('\n')} onChange={(e) => handleExperienceChange(e, index)} placeholder="Describe your role and achievements, one per line." />
+                    <Label htmlFor={`responsibilities-${index}`}>Responsibilities</Label>
+                    <Textarea id={`responsibilities-${index}`} name="responsibilities" value={(exp.responsibilities || []).join('\n')} onChange={(e) => handleExperienceChange(e, index)} placeholder="Describe your role and achievements, one per line." />
                   </div>
                 </div>
               ))}
@@ -541,14 +541,14 @@ export default function ResumeBuilderPage() {
             <section className='mb-6'>
                 <h3 className="font-bold text-lg mb-2 border-b-2" style={{ borderColor: 'var(--primary-color)', color: 'var(--primary-color)' }}>Experience</h3>
                 {resumeData.experience.map((exp, i) => (
-                <div key={i} className="text-sm mb-4" style={{ color: 'var(--secondary-color)' }}>
+                <div key={`exp-${i}`} className="text-sm mb-4" style={{ color: 'var(--secondary-color)' }}>
                     <div className="flex justify-between">
                     <p className="font-semibold">{exp.job_title}</p>
                     <p className="text-gray-500">{exp.start_month.substring(0,3)} {exp.start_year} - {exp.end_month.substring(0,3)} {exp.end_year}</p>
                     </div>
                     <p className="italic mb-1">{exp.company} | {exp.location}</p>
                     <ul className="list-disc list-inside space-y-1">
-                        {(exp.responsibilities || []).map((resp, j) => <li key={j}>{resp}</li>)}
+                        {(exp.responsibilities || []).map((resp, j) => <li key={`resp-${j}`}>{resp}</li>)}
                     </ul>
                 </div>
                 ))}
@@ -557,7 +557,7 @@ export default function ResumeBuilderPage() {
             <section>
                 <h3 className="font-bold text-lg mb-2 border-b-2" style={{ borderColor: 'var(--primary-color)', color: 'var(--primary-color)' }}>Education</h3>
                 {resumeData.education.map((edu, i) => (
-                <div key={i} className="text-sm mb-2" style={{ color: 'var(--secondary-color)' }}>
+                <div key={`edu-${i}`} className="text-sm mb-2" style={{ color: 'var(--secondary-color)' }}>
                     <div className="flex justify-between">
                     <p className="font-semibold">{edu.qualification}</p>
                     <p className="text-gray-500">{edu.start_month.substring(0,3)} {edu.start_year} - {edu.end_month.substring(0,3)} {edu.end_year}</p>
