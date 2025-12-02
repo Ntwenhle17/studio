@@ -280,6 +280,136 @@ export default function ResumeBuilderPage() {
     }
   };
 
+  const renderDefaultPreview = () => (
+    <div 
+        className={cn(
+            "bg-white dark:bg-gray-950 shadow-lg rounded-lg p-8",
+            { 'border-2': showBorders }
+        )}
+        style={{ borderColor: showBorders ? accentColor : 'transparent' }}
+    >
+        <header className='text-center mb-6'>
+            <h2 className="text-3xl font-bold" style={{ color: accentColor, fontFamily: `'${selectedTemplate.font_suggestions.header_font}', serif` }}>{resumeData.name}</h2>
+            <p className="text-sm text-gray-600">
+                {resumeData.contact.email} | {resumeData.contact.phone} | {resumeData.contact.location}
+            </p>
+        </header>
+        
+        <section className='mb-6'>
+            <h3 className="font-bold text-lg mb-2 border-b-2" style={{ borderColor: accentColor, color: accentColor, fontFamily: `'${selectedTemplate.font_suggestions.header_font}', serif` }}>Summary</h3>
+            <p className="text-sm text-gray-700">{resumeData.summary}</p>
+        </section>
+        
+        <section className='mb-6'>
+            <h3 className="font-bold text-lg mb-2 border-b-2" style={{ borderColor: accentColor, color: accentColor, fontFamily: `'${selectedTemplate.font_suggestions.header_font}', serif` }}>Skills</h3>
+            <div className="flex flex-wrap gap-2">
+                {resumeData.skills.map(skill => (
+                    <span key={skill} className="text-sm px-3 py-1 rounded-full text-white" style={{ backgroundColor: accentColor }}>
+                        {skill}
+                    </span>
+                ))}
+            </div>
+        </section>
+
+        <section className='mb-6'>
+            <h3 className="font-bold text-lg mb-2 border-b-2" style={{ borderColor: accentColor, color: accentColor, fontFamily: `'${selectedTemplate.font_suggestions.header_font}', serif` }}>Experience</h3>
+            {resumeData.experience.map((exp, i) => (
+            <div key={`exp-${i}`} className="text-sm mb-4 text-gray-700">
+                <div className="flex justify-between">
+                <p className="font-semibold">{exp.job_title}</p>
+                <p className="text-gray-500">{exp.start_month.substring(0,3)} {exp.start_year} - {exp.end_month.substring(0,3)} {exp.end_year}</p>
+                </div>
+                <p className="italic mb-1">{exp.company} | {exp.location}</p>
+                <ul className="list-disc list-inside space-y-1">
+                    {(exp.responsibilities || []).map((resp, j) => <li key={`resp-${j}`}>{resp}</li>)}
+                </ul>
+            </div>
+            ))}
+        </section>
+        
+        <section>
+            <h3 className="font-bold text-lg mb-2 border-b-2" style={{ borderColor: accentColor, color: accentColor, fontFamily: `'${selectedTemplate.font_suggestions.header_font}', serif` }}>Education</h3>
+            {resumeData.education.map((edu, i) => (
+            <div key={`edu-${i}`} className="text-sm mb-2 text-gray-700">
+                <div className="flex justify-between">
+                <p className="font-semibold">{edu.qualification}</p>
+                <p className="text-gray-500">{edu.start_month.substring(0,3)} {edu.start_year} - {edu.end_month.substring(0,3)} {edu.end_year}</p>
+                </div>
+                <p>{edu.institution} | {edu.location}</p>
+            </div>
+            ))}
+        </section>
+    </div>
+  );
+  
+  const renderModernPreview = () => (
+     <div 
+        className={cn(
+            "bg-white dark:bg-gray-950 shadow-lg rounded-lg flex",
+            { 'border-2': showBorders }
+        )}
+        style={{ borderColor: showBorders ? accentColor : 'transparent' }}
+    >
+        {/* Left Sidebar */}
+        <aside className="w-1/3 p-6 text-white" style={{ backgroundColor: accentColor }}>
+            {selectedTemplate.photo_required && resumeData.profile_picture && (
+                <img src={resumeData.profile_picture} alt="Profile" className="h-32 w-32 rounded-full object-cover mx-auto mb-6 border-4 border-white" />
+            )}
+            <div className="text-center mb-8">
+                 <h2 className="text-3xl font-bold" style={{ fontFamily: `'${selectedTemplate.font_suggestions.header_font}', serif` }}>{resumeData.name}</h2>
+            </div>
+            <div>
+                <h3 className="font-bold text-lg mb-2 border-b-2" style={{ borderColor: 'rgba(255,255,255,0.5)', fontFamily: `'${selectedTemplate.font_suggestions.header_font}', serif` }}>Contact</h3>
+                <p className="text-sm mb-1">{resumeData.contact.email}</p>
+                <p className="text-sm mb-1">{resumeData.contact.phone}</p>
+                <p className="text-sm mb-4">{resumeData.contact.location}</p>
+
+                <h3 className="font-bold text-lg mb-2 border-b-2" style={{ borderColor: 'rgba(255,255,255,0.5)', fontFamily: `'${selectedTemplate.font_suggestions.header_font}', serif` }}>Skills</h3>
+                <ul className="text-sm space-y-1">
+                    {resumeData.skills.map(skill => <li key={skill}>{skill}</li>)}
+                </ul>
+            </div>
+        </aside>
+
+        {/* Main Content */}
+        <main className="w-2/3 p-8">
+            <section className='mb-6'>
+                <h3 className="font-bold text-lg mb-2 border-b-2" style={{ borderColor: accentColor, color: accentColor, fontFamily: `'${selectedTemplate.font_suggestions.header_font}', serif` }}>Summary</h3>
+                <p className="text-sm text-gray-700">{resumeData.summary}</p>
+            </section>
+            
+            <section className='mb-6'>
+                <h3 className="font-bold text-lg mb-2 border-b-2" style={{ borderColor: accentColor, color: accentColor, fontFamily: `'${selectedTemplate.font_suggestions.header_font}', serif` }}>Experience</h3>
+                {resumeData.experience.map((exp, i) => (
+                <div key={`exp-${i}`} className="text-sm mb-4 text-gray-700">
+                    <div className="flex justify-between">
+                    <p className="font-semibold">{exp.job_title}</p>
+                    <p className="text-gray-500">{exp.start_month.substring(0,3)} {exp.start_year} - {exp.end_month.substring(0,3)} {exp.end_year}</p>
+                    </div>
+                    <p className="italic mb-1">{exp.company} | {exp.location}</p>
+                    <ul className="list-disc list-inside space-y-1">
+                        {(exp.responsibilities || []).map((resp, j) => <li key={`resp-${j}`}>{resp}</li>)}
+                    </ul>
+                </div>
+                ))}
+            </section>
+            
+            <section>
+                <h3 className="font-bold text-lg mb-2 border-b-2" style={{ borderColor: accentColor, color: accentColor, fontFamily: `'${selectedTemplate.font_suggestions.header_font}', serif` }}>Education</h3>
+                {resumeData.education.map((edu, i) => (
+                <div key={`edu-${i}`} className="text-sm mb-2 text-gray-700">
+                    <div className="flex justify-between">
+                    <p className="font-semibold">{edu.qualification}</p>
+                    <p className="text-gray-500">{edu.start_month.substring(0,3)} {edu.start_year} - {edu.end_month.substring(0,3)} {edu.end_year}</p>
+                    </div>
+                    <p>{edu.institution} | {edu.location}</p>
+                </div>
+                ))}
+            </section>
+        </main>
+    </div>
+  );
+
   return (
     <div className="grid md:grid-cols-2 min-h-screen">
       <div className="bg-gray-50 dark:bg-gray-900 p-8 overflow-y-auto">
@@ -489,6 +619,7 @@ export default function ResumeBuilderPage() {
                         <Label>End Date</Label>
                         <div className='flex gap-2'>
                           <select name="end_month" value={edu.end_month} onChange={(e) => handleEducationChange(e, index)} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+                            <option value="Present">Present</option>
                             {months.map(m => <option key={m} value={m}>{m}</option>)}
                           </select>
                           <select name="end_year" value={edu.end_year} onChange={(e) => handleEducationChange(e, index)} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
@@ -567,68 +698,7 @@ export default function ResumeBuilderPage() {
           className="max-w-4xl mx-auto"
           style={{ fontFamily: `'${fontFamily}', sans-serif` }}
         >
-          <div 
-             className={cn(
-                "bg-white dark:bg-gray-950 shadow-lg rounded-lg p-8 mb-8",
-                { 'border-2': showBorders }
-            )}
-            style={{ borderColor: showBorders ? accentColor : 'transparent' }}
-          >
-             <header className='text-center mb-6'>
-                <h2 className="text-3xl font-bold" style={{ color: accentColor, fontFamily: `'${selectedTemplate.font_suggestions.header_font}', serif` }}>{resumeData.name}</h2>
-                <p className="text-sm text-gray-600">
-                    {resumeData.contact.email} | {resumeData.contact.phone} | {resumeData.contact.location}
-                </p>
-                {selectedTemplate.photo_required && resumeData.profile_picture && (
-                    <img src={resumeData.profile_picture} alt="Profile" className="h-32 w-32 rounded-full object-cover mx-auto mt-4" />
-                )}
-            </header>
-            
-            <section className='mb-6'>
-                <h3 className="font-bold text-lg mb-2 border-b-2" style={{ borderColor: accentColor, color: accentColor, fontFamily: `'${selectedTemplate.font_suggestions.header_font}', serif` }}>Summary</h3>
-                <p className="text-sm text-gray-700">{resumeData.summary}</p>
-            </section>
-            
-            <section className='mb-6'>
-                <h3 className="font-bold text-lg mb-2 border-b-2" style={{ borderColor: accentColor, color: accentColor, fontFamily: `'${selectedTemplate.font_suggestions.header_font}', serif` }}>Skills</h3>
-                <div className="flex flex-wrap gap-2">
-                    {resumeData.skills.map(skill => (
-                        <span key={skill} className="text-sm px-3 py-1 rounded-full text-white" style={{ backgroundColor: accentColor }}>
-                            {skill}
-                        </span>
-                    ))}
-                </div>
-            </section>
-
-            <section className='mb-6'>
-                <h3 className="font-bold text-lg mb-2 border-b-2" style={{ borderColor: accentColor, color: accentColor, fontFamily: `'${selectedTemplate.font_suggestions.header_font}', serif` }}>Experience</h3>
-                {resumeData.experience.map((exp, i) => (
-                <div key={`exp-${i}`} className="text-sm mb-4 text-gray-700">
-                    <div className="flex justify-between">
-                    <p className="font-semibold">{exp.job_title}</p>
-                    <p className="text-gray-500">{exp.start_month.substring(0,3)} {exp.start_year} - {exp.end_month.substring(0,3)} {exp.end_year}</p>
-                    </div>
-                    <p className="italic mb-1">{exp.company} | {exp.location}</p>
-                    <ul className="list-disc list-inside space-y-1">
-                        {(exp.responsibilities || []).map((resp, j) => <li key={`resp-${j}`}>{resp}</li>)}
-                    </ul>
-                </div>
-                ))}
-            </section>
-            
-            <section>
-                <h3 className="font-bold text-lg mb-2 border-b-2" style={{ borderColor: accentColor, color: accentColor, fontFamily: `'${selectedTemplate.font_suggestions.header_font}', serif` }}>Education</h3>
-                {resumeData.education.map((edu, i) => (
-                <div key={`edu-${i}`} className="text-sm mb-2 text-gray-700">
-                    <div className="flex justify-between">
-                    <p className="font-semibold">{edu.qualification}</p>
-                    <p className="text-gray-500">{edu.start_month.substring(0,3)} {edu.start_year} - {edu.end_month.substring(0,3)} {edu.end_year}</p>
-                    </div>
-                    <p>{edu.institution} | {edu.location}</p>
-                </div>
-                ))}
-            </section>
-          </div>
+          {selectedTemplate.style_category === 'Modern' ? renderModernPreview() : renderDefaultPreview()}
         </div>
       </div>
     </div>
