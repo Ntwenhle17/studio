@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import { analyzeResume, type MatchAnalysis } from '@/ai/flows/analyze-resume';
-import { CircleCheck, CircleX, AlertTriangle, Lightbulb } from 'lucide-react';
+import { CircleCheck, CircleX, Lightbulb } from 'lucide-react';
 
 const years = Array.from({ length: 50 }, (_, i) => (new Date().getFullYear() - i).toString());
 const months = [
@@ -100,6 +100,7 @@ export default function ResumeBuilderPage() {
             start_year: '2018',
             end_month: 'May',
             end_year: '2022',
+            location: 'Berkeley, CA',
         }
     ],
     experience: [
@@ -111,6 +112,7 @@ export default function ResumeBuilderPage() {
         end_month: 'Present',
         end_year: 'Present',
         responsibilities: ['Developed and maintained web applications using React and Node.js.'],
+        location: 'San Francisco, CA',
       }
     ]
   });
@@ -164,7 +166,7 @@ export default function ResumeBuilderPage() {
       ...prev,
       education: [
         ...prev.education,
-        { institution: '', qualification: '', start_month: 'January', start_year: new Date().getFullYear().toString(), end_month: 'January', end_year: new Date().getFullYear().toString() }
+        { institution: '', qualification: '', start_month: 'January', start_year: new Date().getFullYear().toString(), end_month: 'January', end_year: new Date().getFullYear().toString(), location: '' }
       ]
     }));
   };
@@ -185,7 +187,7 @@ export default function ResumeBuilderPage() {
       ...prev,
       experience: [
         ...prev.experience,
-        { job_title: '', company: '', start_month: 'January', start_year: new Date().getFullYear().toString(), end_month: 'Present', end_year: 'Present', responsibilities: [] }
+        { job_title: '', company: '', start_month: 'January', start_year: new Date().getFullYear().toString(), end_month: 'Present', end_year: 'Present', responsibilities: [], location: '' }
       ]
     }));
   };
@@ -406,6 +408,10 @@ export default function ResumeBuilderPage() {
                     <Label htmlFor={`qualification-${index}`}>Qualification</Label>
                     <Input name="qualification" value={edu.qualification} onChange={(e) => handleEducationChange(e, index)} placeholder="M.Sc. Computer Science" />
                   </div>
+                  <div>
+                    <Label htmlFor={`location-${index}`}>Location</Label>
+                    <Input name="location" value={edu.location} onChange={(e) => handleEducationChange(e, index)} placeholder="Cambridge, MA" />
+                  </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                         <Label>Start Date</Label>
@@ -451,6 +457,10 @@ export default function ResumeBuilderPage() {
                   <div>
                     <Label>Company</Label>
                     <Input name="company" value={exp.company} onChange={(e) => handleExperienceChange(e, index)} placeholder="Acme Inc." />
+                  </div>
+                  <div>
+                    <Label>Location</Label>
+                    <Input name="location" value={exp.location} onChange={(e) => handleExperienceChange(e, index)} placeholder="San Francisco, CA" />
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
@@ -536,7 +546,7 @@ export default function ResumeBuilderPage() {
                     <p className="font-semibold">{exp.job_title}</p>
                     <p className="text-gray-500">{exp.start_month.substring(0,3)} {exp.start_year} - {exp.end_month.substring(0,3)} {exp.end_year}</p>
                     </div>
-                    <p className="italic mb-1">{exp.company}</p>
+                    <p className="italic mb-1">{exp.company} | {exp.location}</p>
                     <ul className="list-disc list-inside space-y-1">
                         {(exp.responsibilities || []).map((resp, j) => <li key={j}>{resp}</li>)}
                     </ul>
@@ -552,7 +562,7 @@ export default function ResumeBuilderPage() {
                     <p className="font-semibold">{edu.qualification}</p>
                     <p className="text-gray-500">{edu.start_month.substring(0,3)} {edu.start_year} - {edu.end_month.substring(0,3)} {edu.end_year}</p>
                     </div>
-                    <p>{edu.institution}</p>
+                    <p>{edu.institution} | {edu.location}</p>
                 </div>
                 ))}
             </section>
