@@ -78,7 +78,7 @@ const templates = [
       template_id: "modern_2",
       style_category: "Modern",
       description: "Minimalist, utilizing negative space and highly readable sans-serif fonts.",
-      photo_required: false,
+      photo_required: true,
       color_palette: {
         primary_color: "#2c3e50", // Deep, dark blue
         secondary_color: "#34495e", // Slightly lighter dark blue
@@ -96,7 +96,7 @@ const templates = [
       template_id: "formal_1",
       style_category: "Formal",
       description: "Structured and conservative, optimized for long-form, corporate content.",
-      photo_required: false,
+      photo_required: true,
       color_palette: {
         primary_color: "#333333", 
         secondary_color: "#000000", 
@@ -116,7 +116,7 @@ const templates = [
       template_id: "formal_2",
       style_category: "Formal",
       description: "Highly organized, utilizing light borders for data segmentation.",
-      photo_required: false,
+      photo_required: true,
       color_palette: {
         primary_color: "#004d40", // Dark Teal
         secondary_color: "#333333", 
@@ -410,6 +410,85 @@ export default function ResumeBuilderPage() {
     </div>
   );
 
+  const renderFormalPreview = () => (
+    <div 
+        className={cn(
+            "bg-white dark:bg-gray-950 shadow-lg rounded-lg p-8",
+            { 'border-2': showBorders }
+        )}
+        style={{ borderColor: showBorders ? accentColor : 'transparent' }}
+    >
+        <header className='flex justify-between items-start mb-6'>
+            <div>
+                <h2 className="text-4xl font-bold" style={{ color: accentColor, fontFamily: `'${selectedTemplate.font_suggestions.header_font}', serif` }}>{resumeData.name}</h2>
+                <p className="text-sm text-gray-600 mt-2">
+                    {resumeData.contact.email} | {resumeData.contact.phone} | {resumeData.contact.location}
+                </p>
+            </div>
+            {selectedTemplate.photo_required && resumeData.profile_picture && (
+                <img src={resumeData.profile_picture} alt="Profile" className="h-28 w-28 rounded-md object-cover border-4" style={{borderColor: accentColor}} />
+            )}
+        </header>
+        
+        <section className='mb-6'>
+            <h3 className="font-bold text-lg mb-2 border-b-2" style={{ borderColor: accentColor, color: accentColor, fontFamily: `'${selectedTemplate.font_suggestions.header_font}', serif` }}>Summary</h3>
+            <p className="text-sm text-gray-700">{resumeData.summary}</p>
+        </section>
+        
+        <section className='mb-6'>
+            <h3 className="font-bold text-lg mb-2 border-b-2" style={{ borderColor: accentColor, color: accentColor, fontFamily: `'${selectedTemplate.font_suggestions.header_font}', serif` }}>Skills</h3>
+            <div className="flex flex-wrap gap-2">
+                {resumeData.skills.map(skill => (
+                    <span key={skill} className="text-sm px-3 py-1 rounded-full text-white" style={{ backgroundColor: accentColor }}>
+                        {skill}
+                    </span>
+                ))}
+            </div>
+        </section>
+
+        <section className='mb-6'>
+            <h3 className="font-bold text-lg mb-2 border-b-2" style={{ borderColor: accentColor, color: accentColor, fontFamily: `'${selectedTemplate.font_suggestions.header_font}', serif` }}>Experience</h3>
+            {resumeData.experience.map((exp, i) => (
+            <div key={`exp-${i}`} className="text-sm mb-4 text-gray-700">
+                <div className="flex justify-between">
+                <p className="font-semibold">{exp.job_title}</p>
+                <p className="text-gray-500">{exp.start_month.substring(0,3)} {exp.start_year} - {exp.end_month.substring(0,3)} {exp.end_year}</p>
+                </div>
+                <p className="italic mb-1">{exp.company} | {exp.location}</p>
+                <ul className="list-disc list-inside space-y-1">
+                    {(exp.responsibilities || []).map((resp, j) => <li key={`resp-${j}`}>{resp}</li>)}
+                </ul>
+            </div>
+            ))}
+        </section>
+        
+        <section>
+            <h3 className="font-bold text-lg mb-2 border-b-2" style={{ borderColor: accentColor, color: accentColor, fontFamily: `'${selectedTemplate.font_suggestions.header_font}', serif` }}>Education</h3>
+            {resumeData.education.map((edu, i) => (
+            <div key={`edu-${i}`} className="text-sm mb-2 text-gray-700">
+                <div className="flex justify-between">
+                <p className="font-semibold">{edu.qualification}</p>
+                <p className="text-gray-500">{edu.start_month.substring(0,3)} {edu.start_year} - {edu.end_month.substring(0,3)} {edu.end_year}</p>
+                </div>
+                <p>{edu.institution} | {edu.location}</p>
+            </div>
+            ))}
+        </section>
+    </div>
+  );
+
+  const renderCurrentTemplate = () => {
+    switch(selectedTemplate.style_category) {
+        case 'Modern':
+            return renderModernPreview();
+        case 'Formal':
+            return renderFormalPreview();
+        case 'Classic':
+        default:
+            return renderDefaultPreview();
+    }
+  }
+
   return (
     <div className="grid md:grid-cols-2 min-h-screen">
       <div className="bg-gray-50 dark:bg-gray-900 p-8 overflow-y-auto">
@@ -698,7 +777,7 @@ export default function ResumeBuilderPage() {
           className="max-w-4xl mx-auto"
           style={{ fontFamily: `'${fontFamily}', sans-serif` }}
         >
-          {selectedTemplate.style_category === 'Modern' ? renderModernPreview() : renderDefaultPreview()}
+          {renderCurrentTemplate()}
         </div>
       </div>
     </div>
