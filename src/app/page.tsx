@@ -109,6 +109,7 @@ export default function ResumeBuilderPage() {
   });
   const [selectedTemplate, setSelectedTemplate] = useState(templates[0]);
   const [accentColor, setAccentColor] = useState(selectedTemplate.color_palette.primary_color);
+  const [showBorders, setShowBorders] = useState(false);
 
   useEffect(() => {
     setAccentColor(selectedTemplate.color_palette.primary_color);
@@ -197,6 +198,16 @@ export default function ResumeBuilderPage() {
                   onChange={(e) => setAccentColor(e.target.value)} 
                   className="w-full h-10 p-1"
                 />
+              </div>
+              <div className="flex items-center space-x-2">
+                <input
+                  type="checkbox"
+                  id="show-borders"
+                  checked={showBorders}
+                  onChange={(e) => setShowBorders(e.target.checked)}
+                  className="h-4 w-4"
+                />
+                <Label htmlFor="show-borders">Show Borders</Label>
               </div>
             </CardContent>
           </Card>
@@ -354,7 +365,10 @@ export default function ResumeBuilderPage() {
             '--background-color': selectedTemplate.color_palette.background_color,
           } as React.CSSProperties}
         >
-          <div className="bg-white dark:bg-gray-950 shadow-lg rounded-lg p-8 mb-8" style={{ backgroundColor: 'var(--background-color)' }}>
+          <div 
+            className={`bg-white dark:bg-gray-950 shadow-lg rounded-lg p-8 mb-8 ${showBorders ? 'border' : ''}`}
+            style={{ backgroundColor: 'var(--background-color)' }}
+          >
             <h3 className="text-xl font-bold" style={{ color: 'var(--primary-color)' }}>{resumeData.name}</h3>
             <p className="text-sm text-gray-500" style={{ color: 'var(--secondary-color)' }}>{resumeData.email} | {resumeData.phone} | {resumeData.location}</p>
             <hr className="my-4" />
