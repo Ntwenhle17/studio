@@ -55,17 +55,29 @@ const MatchAnalysisSchema = z.object({
 export type MatchAnalysis = z.infer<typeof MatchAnalysisSchema>;
 
 export async function analyzeResume(input: { resume: any; jobDescription: string; }): Promise<MatchAnalysis> {
+  // Convert resume object to a string for the prompt
   const resumeAsText = `
     Name: ${input.resume.name}
-    Email: ${input.resume.email}
-    Phone: ${input.resume.phone}
-    Location: ${input.resume.location}
-
+    Contact: ${input.resume.contact?.email}, ${input.resume.contact?.phone}, ${input.resume.contact?.location}
+    
     Summary:
     ${input.resume.summary}
 
     Skills:
     ${(input.resume.skills || []).join(', ')}
+
+    Experience:
+    ${(input.resume.experience || []).map(exp => `
+      - Title: ${exp.job_title} at ${exp.company}
+        (${exp.start_month} ${exp.start_year} - ${exp.end_month} ${exp.end_year})
+        Responsibilities: ${(exp.responsibilities || []).join(', ')}
+    `).join('')}
+
+    Education:
+    ${(input.resume.education || []).map(edu => `
+      - ${edu.qualification} from ${edu.institution}
+        (${edu.start_month} ${edu.start_year} - ${edu.end_month} ${edu.end_year})
+    `).join('')}
   `;
 
   return analyzeResumeFlow({
@@ -109,6 +121,9 @@ const analyzeResumeFlow = ai.defineFlow(
   },
   async (input) => {
     const { output } = await prompt(input);
-    return output!;
+    if (!output) {
+      throw new Error("The AI model did not return a valid analysis.");
+    }
+    return output;
   }
 );

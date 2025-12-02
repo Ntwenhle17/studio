@@ -6,6 +6,9 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Progress } from "@/components/ui/progress";
+import { analyzeResume, type MatchAnalysis } from '@/ai/flows/analyze-resume';
+import { CircleCheck, CircleX, AlertTriangle, Lightbulb } from 'lucide-react';
 
 const years = Array.from({ length: 50 }, (_, i) => (new Date().getFullYear() - i).toString());
 const months = [
@@ -82,11 +85,13 @@ const sansSerifFonts = [ "Arial", "Calibri", "Lato", "Open Sans", "Roboto" ];
 export default function ResumeBuilderPage() {
   const [resumeData, setResumeData] = useState({
     name: 'John Doe',
-    email: 'john.doe@example.com',
-    phone: '(123) 456-7890',
-    location: 'San Francisco, CA',
     summary: 'A brief summary about yourself...',
     skills: ['React', 'TypeScript', 'Node.js'],
+    contact: {
+      email: 'john.doe@example.com',
+      phone: '(123) 456-7890',
+      location: 'San Francisco, CA',
+    },
     education: [
         {
             institution: 'University of California, Berkeley',
@@ -105,7 +110,7 @@ export default function ResumeBuilderPage() {
         start_year: '2022',
         end_month: 'Present',
         end_year: 'Present',
-        responsibilities: 'Developed and maintained web applications using React and Node.js.',
+        responsibilities: ['Developed and maintained web applications using React and Node.js.'],
       }
     ]
   });
@@ -113,6 +118,9 @@ export default function ResumeBuilderPage() {
   const [accentColor, setAccentColor] = useState(selectedTemplate.color_palette.primary_color);
   const [showBorders, setShowBorders] = useState(false);
   const [font, setFont] = useState('Arial');
+  const [jobDescription, setJobDescription] = useState('');
+  const [analysisResult, setAnalysisResult] = useState<MatchAnalysis | null>(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
 
   useEffect(() => {
     setAccentColor(selectedTemplate.color_palette.primary_color);
@@ -128,7 +136,16 @@ export default function ResumeBuilderPage() {
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { id, value } = e.target;
-    if (id === 'skills') {
+    const keys = id.split('.');
+    if (keys.length > 1) {
+        setResumeData(prev => ({
+            ...prev,
+            [keys[0]]: {
+                ...(prev as any)[keys[0]],
+                [keys[1]]: value
+            }
+        }));
+    } else if (id === 'skills') {
       setResumeData(prev => ({ ...prev, skills: value.split(',').map(skill => skill.trim()) }));
     } else {
       setResumeData(prev => ({ ...prev, [id]: value }));
@@ -155,7 +172,11 @@ export default function ResumeBuilderPage() {
   const handleExperienceChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>, index: number) => {
     const { name, value } = e.target;
     const newExperience = [...resumeData.experience];
-    (newExperience[index] as any)[name] = value;
+    if (name === 'responsibilities') {
+        (newExperience[index] as any)[name] = value.split('\n');
+    } else {
+        (newExperience[index] as any)[name] = value;
+    }
     setResumeData(prev => ({ ...prev, experience: newExperience }));
   };
 
@@ -164,9 +185,27 @@ export default function ResumeBuilderPage() {
       ...prev,
       experience: [
         ...prev.experience,
-        { job_title: '', company: '', start_month: 'January', start_year: new Date().getFullYear().toString(), end_month: 'Present', end_year: 'Present', responsibilities: '' }
+        { job_title: '', company: '', start_month: 'January', start_year: new Date().getFullYear().toString(), end_month: 'Present', end_year: 'Present', responsibilities: [] }
       ]
     }));
+  };
+
+  const handleAnalyzeClick = async () => {
+    if (!jobDescription) {
+        alert('Please paste a job description first.');
+        return;
+    }
+    setIsAnalyzing(true);
+    setAnalysisResult(null);
+    try {
+        const result = await analyzeResume({ resume: resumeData, jobDescription });
+        setAnalysisResult(result);
+    } catch (error) {
+        console.error("Error analyzing resume:", error);
+        alert('Failed to analyze resume. Please check the console for details.');
+    } finally {
+        setIsAnalyzing(false);
+    }
   };
 
 
@@ -230,6 +269,83 @@ export default function ResumeBuilderPage() {
               </div>
             </CardContent>
           </Card>
+
+          <Card className="mb-6">
+            <CardHeader>
+                <CardTitle>AI-Powered Analysis</CardTitle>
+                <CardDescription>Paste a job description below to get an ATS match report and content suggestions.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <Textarea 
+                    id="job-description"
+                    value={jobDescription}
+                    onChange={(e) => setJobDescription(e.target.value)}
+                    placeholder="Paste job description here..."
+                    rows={6}
+                />
+                <Button onClick={handleAnalyzeClick} disabled={isAnalyzing}>
+                    {isAnalyzing ? 'Analyzing...' : 'Analyze My Resume'}
+                </Button>
+                {isAnalyzing && <Progress value={undefined} className="w-full" />}
+                 {analysisResult && (
+                    <div className="space-y-6 pt-4">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>ATS Match Report</CardTitle>
+                                <CardDescription>{analysisResult.summary_message}</CardDescription>
+                            </CardHeader>
+                            <CardContent className="space-y-4">
+                                <div>
+                                    <Label>Overall Score: {analysisResult.overall_score_percent}%</Label>
+                                    <Progress value={analysisResult.overall_score_percent} className="w-full" />
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                  <div>
+                                    <h4 className="font-semibold mb-2">Strengths</h4>
+                                    <ul className="list-disc list-inside text-sm space-y-1">
+                                      {analysisResult.strengths.map((s, i) => <li key={i}>{s.description}</li>)}
+                                    </ul>
+                                  </div>
+                                  <div>
+                                    <h4 className="font-semibold mb-2">Weaknesses</h4>
+                                    <ul className="list-disc list-inside text-sm space-y-1">
+                                      {analysisResult.weaknesses.map((w, i) => <li key={i}>{w.description}</li>)}
+                                    </ul>
+                                  </div>
+                                </div>
+                            </CardContent>
+                        </Card>
+                        <Card>
+                          <CardHeader><CardTitle>Keyword Match Details</CardTitle></CardHeader>
+                          <CardContent>
+                            <ul className="space-y-2">
+                              {analysisResult.skills_match_detail.map((skill, i) => (
+                                <li key={i} className="flex items-start text-sm">
+                                  {skill.is_matched ? <CircleCheck className="h-4 w-4 text-green-500 mr-2 mt-0.5 shrink-0" /> : <CircleX className="h-4 w-4 text-red-500 mr-2 mt-0.5 shrink-0" />}
+                                  <div>
+                                    <span className="font-semibold">{skill.skill_or_requirement}: </span>
+                                    <span>{skill.evidence}</span>
+                                  </div>
+                                </li>
+                              ))}
+                            </ul>
+                          </CardContent>
+                        </Card>
+                         <Card>
+                            <CardHeader><CardTitle>AI Improvement Suggestions</CardTitle></CardHeader>
+                            <CardContent className="space-y-4">
+                                <div>
+                                    <h4 className="font-semibold mb-2 flex items-center"><Lightbulb className="h-4 w-4 mr-2" />Content Suggestions</h4>
+                                    <ul className="list-disc list-inside text-sm space-y-1 bg-blue-50 p-3 rounded-md">
+                                        {analysisResult.improvement_suggestions.map((s, i) => <li key={i}>{s.suggestion}</li>)}
+                                    </ul>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    </div>
+                )}
+            </CardContent>
+          </Card>
           
           <Card className="mb-6">
             <CardHeader>
@@ -241,16 +357,16 @@ export default function ResumeBuilderPage() {
                 <Input id="name" value={resumeData.name} onChange={handleInputChange} placeholder="John Doe" />
               </div>
               <div>
-                <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" value={resumeData.email} onChange={handleInputChange} placeholder="john.doe@example.com" />
+                <Label htmlFor="contact.email">Email</Label>
+                <Input id="contact.email" type="email" value={resumeData.contact.email} onChange={handleInputChange} placeholder="john.doe@example.com" />
               </div>
               <div>
-                <Label htmlFor="phone">Phone</Label>
-                <Input id="phone" value={resumeData.phone} onChange={handleInputChange} placeholder="(123) 456-7890" />
+                <Label htmlFor="contact.phone">Phone</Label>
+                <Input id="contact.phone" value={resumeData.contact.phone} onChange={handleInputChange} placeholder="(123) 456-7890" />
               </div>
                <div>
-                <Label htmlFor="location">Location</Label>
-                <Input id="location" value={resumeData.location} onChange={handleInputChange} placeholder="San Francisco, CA" />
+                <Label htmlFor="contact.location">Location</Label>
+                <Input id="contact.location" value={resumeData.contact.location} onChange={handleInputChange} placeholder="San Francisco, CA" />
               </div>
             </CardContent>
           </Card>
@@ -364,7 +480,7 @@ export default function ResumeBuilderPage() {
                   </div>
                    <div>
                     <Label>Responsibilities</Label>
-                    <Textarea name="responsibilities" value={exp.responsibilities} onChange={(e) => handleExperienceChange(e, index)} placeholder="Describe your role and achievements." />
+                    <Textarea name="responsibilities" value={(exp.responsibilities || []).join('\n')} onChange={(e) => handleExperienceChange(e, index)} placeholder="Describe your role and achievements, one per line." />
                   </div>
                 </div>
               ))}
@@ -389,44 +505,57 @@ export default function ResumeBuilderPage() {
             className={`bg-white dark:bg-gray-950 shadow-lg rounded-lg p-8 mb-8 ${showBorders ? 'border' : ''}`}
             style={{ backgroundColor: 'var(--background-color)' }}
           >
-            <h3 className="text-xl font-bold" style={{ color: 'var(--primary-color)' }}>{resumeData.name}</h3>
-            <p className="text-sm text-gray-500" style={{ color: 'var(--secondary-color)' }}>{resumeData.email} | {resumeData.phone} | {resumeData.location}</p>
-            <hr className="my-4" />
+            <header className='text-center mb-6'>
+                <h2 className="text-3xl font-bold" style={{ color: 'var(--primary-color)' }}>{resumeData.name}</h2>
+                <p className="text-sm" style={{ color: 'var(--secondary-color)' }}>
+                    {resumeData.contact.email} | {resumeData.contact.phone} | {resumeData.contact.location}
+                </p>
+            </header>
             
-            <h4 className="font-bold text-lg mb-2" style={{ color: 'var(--primary-color)' }}>Summary</h4>
-            <p className="text-sm mb-4" style={{ color: 'var(--secondary-color)' }}>{resumeData.summary}</p>
+            <section className='mb-6'>
+                <h3 className="font-bold text-lg mb-2 border-b-2" style={{ borderColor: 'var(--primary-color)', color: 'var(--primary-color)' }}>Summary</h3>
+                <p className="text-sm" style={{ color: 'var(--secondary-color)' }}>{resumeData.summary}</p>
+            </section>
             
-            <h4 className="font-bold text-lg mb-2" style={{ color: 'var(--primary-color)' }}>Skills</h4>
-            <div className="flex flex-wrap gap-2 mb-4">
-                {resumeData.skills.map(skill => (
-                    <span key={skill} className="text-sm px-2 py-1 rounded" style={{ backgroundColor: 'var(--primary-color)', color: 'var(--background-color)'}}>
-                        {skill}
-                    </span>
+            <section className='mb-6'>
+                <h3 className="font-bold text-lg mb-2 border-b-2" style={{ borderColor: 'var(--primary-color)', color: 'var(--primary-color)' }}>Skills</h3>
+                <div className="flex flex-wrap gap-2">
+                    {resumeData.skills.map(skill => (
+                        <span key={skill} className="text-sm px-3 py-1 rounded-full" style={{ backgroundColor: 'var(--primary-color)', color: 'white'}}>
+                            {skill}
+                        </span>
+                    ))}
+                </div>
+            </section>
+
+            <section className='mb-6'>
+                <h3 className="font-bold text-lg mb-2 border-b-2" style={{ borderColor: 'var(--primary-color)', color: 'var(--primary-color)' }}>Experience</h3>
+                {resumeData.experience.map((exp, i) => (
+                <div key={i} className="text-sm mb-4" style={{ color: 'var(--secondary-color)' }}>
+                    <div className="flex justify-between">
+                    <p className="font-semibold">{exp.job_title}</p>
+                    <p className="text-gray-500">{exp.start_month.substring(0,3)} {exp.start_year} - {exp.end_month.substring(0,3)} {exp.end_year}</p>
+                    </div>
+                    <p className="italic mb-1">{exp.company}</p>
+                    <ul className="list-disc list-inside space-y-1">
+                        {(exp.responsibilities || []).map((resp, j) => <li key={j}>{resp}</li>)}
+                    </ul>
+                </div>
                 ))}
-            </div>
-
-            <h4 className="font-bold text-lg mb-2" style={{ color: 'var(--primary-color)' }}>Experience</h4>
-            {resumeData.experience.map((exp, i) => (
-              <div key={i} className="text-sm mb-4" style={{ color: 'var(--secondary-color)' }}>
-                <div className="flex justify-between">
-                  <p className="font-semibold">{exp.job_title}</p>
-                  <p className="text-gray-500">{exp.start_month.substring(0,3)} {exp.start_year} - {exp.end_month.substring(0,3)} {exp.end_year}</p>
+            </section>
+            
+            <section>
+                <h3 className="font-bold text-lg mb-2 border-b-2" style={{ borderColor: 'var(--primary-color)', color: 'var(--primary-color)' }}>Education</h3>
+                {resumeData.education.map((edu, i) => (
+                <div key={i} className="text-sm mb-2" style={{ color: 'var(--secondary-color)' }}>
+                    <div className="flex justify-between">
+                    <p className="font-semibold">{edu.qualification}</p>
+                    <p className="text-gray-500">{edu.start_month.substring(0,3)} {edu.start_year} - {edu.end_month.substring(0,3)} {edu.end_year}</p>
+                    </div>
+                    <p>{edu.institution}</p>
                 </div>
-                <p className="italic mb-1">{exp.company}</p>
-                <p className="whitespace-pre-wrap">{exp.responsibilities}</p>
-              </div>
-            ))}
-
-            <h4 className="font-bold text-lg mb-2" style={{ color: 'var(--primary-color)' }}>Education</h4>
-            {resumeData.education.map((edu, i) => (
-              <div key={i} className="text-sm mb-2" style={{ color: 'var(--secondary-color)' }}>
-                <div className="flex justify-between">
-                   <p className="font-semibold">{edu.qualification}</p>
-                   <p className="text-gray-500">{edu.start_month.substring(0,3)} {edu.start_year} - {edu.end_month.substring(0,3)} {edu.end_year}</p>
-                </div>
-                 <p>{edu.institution}</p>
-              </div>
-            ))}
+                ))}
+            </section>
           </div>
         </div>
       </div>
