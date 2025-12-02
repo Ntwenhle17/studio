@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import { analyzeResume, type ATSAnalysis } from '@/ai/flows/analyze-resume';
-import { CircleCheck, CircleX, Lightbulb, Upload } from 'lucide-react';
+import { CircleCheck, CircleX, Lightbulb, Upload, HelpCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const years = Array.from({ length: 50 }, (_, i) => (new Date().getFullYear() - i).toString());
@@ -564,6 +564,19 @@ export default function ResumeBuilderPage() {
                                     <h4 className="font-semibold mb-2 flex items-center">Next Step Advice</h4>
                                     <p className="text-sm bg-amber-50 p-3 rounded-md">{analysisResult.ai_content_suggestions.next_step_advice}</p>
                                 </div>
+                            </CardContent>
+                        </Card>
+                        <Card>
+                            <CardHeader><CardTitle>Interview Prep</CardTitle></CardHeader>
+                            <CardContent className="space-y-4">
+                                {analysisResult.interview_prep.map((prep, i) => (
+                                    <div key={`prep-${i}`} className="text-sm p-3 bg-gray-50 rounded-md border">
+                                        <p className="font-semibold flex items-center mb-1"><HelpCircle className="h-4 w-4 mr-2" />{prep.question}</p>
+                                        <p className="text-xs text-gray-600">
+                                            <span className="font-bold">Focus Skill:</span> {prep.focus_skill}
+                                        </p>
+                                    </div>
+                                ))}
                             </CardContent>
                         </Card>
                     </div>

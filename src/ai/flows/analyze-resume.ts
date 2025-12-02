@@ -20,6 +20,10 @@ const ATSAnalysisSchema = z.object({
     rewritten_summary_or_bullets: z.array(z.string()).describe("Specific, rewritten bullet points or summary sentences tailored to the job description, using action verbs and quantifiable achievements."),
     next_step_advice: z.string().describe("A single, actionable piece of advice for the user to improve their resume further (e.g., 'Focus on adding metrics to your achievements.')."),
   }),
+  interview_prep: z.array(z.object({
+    question: z.string().describe("A behavioral interview question based on the S.T.A.R. method, directly linking a job requirement to an experience on the candidate's resume."),
+    focus_skill: z.string().describe("The specific skill or job requirement the question is designed to test."),
+  })).describe("An array of 5 personalized interview questions."),
 });
 
 
@@ -64,7 +68,7 @@ const prompt = ai.definePrompt({
   input: { schema: z.object({ resume: z.string(), jobDescription: z.string() }) },
   output: { schema: ATSAnalysisSchema },
   prompt: `
-    You are an expert HR recruiter and resume analyst specializing in optimizing resumes for Applicant Tracking Systems (ATS). 
+    You are an expert HR recruiter and resume analyst specializing in optimizing resumes for Applicant Tracking Systems (ATS) and preparing candidates for interviews. 
     Your task is to analyze the provided resume against the given job description and return a detailed analysis in JSON format.
 
     Job Description:
@@ -77,12 +81,21 @@ const prompt = ai.definePrompt({
     {{{resume}}}
     ---
 
-    Carefully compare the resume to the job description and evaluate its ATS-friendliness.
-    - Calculate an overall ATS match score from 0 to 100.
-    - Identify the top 10 most important keywords from the job description.
-    - For each keyword, determine if it's present in the resume and suggest the best section to include it.
-    - Provide specific, rewritten bullet points or summary sentences that are tailored to the job description.
-    - Offer a single, actionable piece of next-step advice.
+    Perform the following analysis:
+    1.  **ATS Match Report**: 
+        - Calculate an overall ATS match score from 0 to 100.
+        - Identify the top 10 most important keywords from the job description.
+        - For each keyword, determine if it's present in the resume and suggest the best section to include it.
+    
+    2.  **AI Content Suggestions**:
+        - Provide specific, rewritten bullet points or summary sentences that are tailored to the job description, using action verbs and quantifiable achievements.
+        - Offer a single, actionable piece of next-step advice.
+
+    3.  **Interview Prep**:
+        - Generate an array of exactly 5 personalized behavioral interview questions.
+        - Each question should be based on the S.T.A.R. (Situation, Task, Action, Result) method.
+        - Directly connect a specific requirement from the job description to a specific project or achievement listed on the candidate's resume.
+        - For each question, specify the skill it is designed to evaluate.
   `,
 });
 
