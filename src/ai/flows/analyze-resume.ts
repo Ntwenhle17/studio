@@ -6,39 +6,6 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 
-const ResumeSchema = z.object({
-    name: z.string(),
-    contact: z.object({
-        email: z.string().optional(),
-        phone: z.string().optional(),
-        location: z.string().optional(),
-    }).optional(),
-    summary: z.string(),
-    skills: z.array(z.string()).optional(),
-    experience: z.array(z.object({
-        job_title: z.string(),
-        company: z.string(),
-        start_month: z.string().optional(),
-        start_year: z.string().optional(),
-        end_month: z.string().optional(),
-        end_year: z.string().optional(),
-        responsibilities: z.array(z.string()).optional(),
-    })).optional(),
-    education: z.array(z.object({
-        qualification: z.string(),
-        institution: z.string(),
-        start_month: z.string().optional(),
-        start_year: z.string().optional(),
-        end_month: z.string().optional(),
-        end_year: z.string().optional(),
-    })).optional(),
-});
-
-const AnalyzeResumeInputSchema = z.object({
-  resume: ResumeSchema,
-  jobDescription: z.string(),
-});
-
 const MatchAnalysisSchema = z.object({
   overall_score_percent: z.number().int().min(0).max(100).describe("An integer from 0 to 100 representing the overall match quality."),
   summary_message: z.string().describe("A brief, one-sentence summary of the overall match quality."),
@@ -58,7 +25,7 @@ export async function analyzeResume(input: { resume: any; jobDescription: string
   // Convert resume object to a string for the prompt
   const resumeAsText = `
     Name: ${input.resume.name}
-    Contact: ${input.resume.contact?.email}, ${input.resume.contact?.phone}, ${input.resume.contact?.location}
+    Contact: ${input.resume.contact?.email || ''}, ${input.resume.contact?.phone || ''}, ${input.resume.contact?.location || ''}
     
     Summary:
     ${input.resume.summary}
@@ -67,16 +34,18 @@ export async function analyzeResume(input: { resume: any; jobDescription: string
     ${(input.resume.skills || []).join(', ')}
 
     Experience:
-    ${(input.resume.experience || []).map(exp => `
+    ${(input.resume.experience || []).map((exp: any) => `
       - Title: ${exp.job_title} at ${exp.company}
         (${exp.start_month} ${exp.start_year} - ${exp.end_month} ${exp.end_year})
+        Location: ${exp.location}
         Responsibilities: ${(exp.responsibilities || []).join(', ')}
     `).join('')}
 
     Education:
-    ${(input.resume.education || []).map(edu => `
+    ${(input.resume.education || []).map((edu: any) => `
       - ${edu.qualification} from ${edu.institution}
         (${edu.start_month} ${edu.start_year} - ${edu.end_month} ${edu.end_year})
+        Location: ${edu.location}
     `).join('')}
   `;
 
