@@ -20,7 +20,7 @@ export default function RootLayout({
        <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Cambria&family=Garamond&family=Georgia&family=Lato&family=Open+Sans&family=Palatino+Linotype&family=Roboto&family=Times+New+Roman&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Roboto&family=Lato&family=Times+New+Roman&family=Garamond&family=Calibri&family=Arial&family=Georgia&family=Palatino+Linotype&family=Cambria&family=Open+Sans&display=swap" rel="stylesheet" />
       </head>
       <body className={cn("min-h-screen bg-background font-sans antialiased", inter.variable)}>
         {children}

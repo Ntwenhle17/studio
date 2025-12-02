@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -8,7 +8,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import { analyzeResume, type MatchAnalysis } from '@/ai/flows/analyze-resume';
-import { CircleCheck, CircleX, Lightbulb } from 'lucide-react';
+import { CircleCheck, CircleX, Lightbulb, Upload } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 const years = Array.from({ length: 50 }, (_, i) => (new Date().getFullYear() - i).toString());
 const months = [
@@ -16,11 +17,80 @@ const months = [
   'July', 'August', 'September', 'October', 'November', 'December'
 ];
 
+const templates = [
+    {
+      template_id: "picture_modern_1",
+      style_category: "Creative/Modern",
+      description: "Bold, two-column layout with dedicated space for a professional profile photograph.",
+      photo_required: true,
+      layout_structure: "Two-Column, Left Sidebar (25%) for Photo, Contact, and Skills.",
+      color_palette: {
+        primary_color: "#009688", // Teal/Cyan
+        secondary_color: "#444444", 
+        background_color: "#FFFFFF"
+      },
+      font_suggestions: {
+        header_font: "Roboto",
+        body_font: "Lato"
+      },
+      design_elements: {
+        divider_style: "Solid Vertical Line Divider",
+        divider_color: "#DDDDDD"
+      }
+    },
+    {
+      template_id: "formal_corporate_2",
+      style_category: "Formal/Corporate",
+      description: "Strictly professional, single-column structure optimized for ATS and print submissions. No pictures.",
+      photo_required: false,
+      layout_structure: "Single Column, Traditional Header, Chronological Focus.",
+      color_palette: {
+        primary_color: "#1F4E79", // Deep Business Blue
+        secondary_color: "#222222", 
+        background_color: "#FFFFFF"
+      },
+      font_suggestions: {
+        header_font: "Times New Roman",
+        body_font: "Garamond"
+      },
+      design_elements: {
+        divider_style: "Simple Underlines (HR)",
+        divider_color: "#B0B0B0"
+      }
+    },
+    {
+      template_id: "normal_versatile_3",
+      style_category: "Normal/Versatile",
+      description: "Clean, balanced layout with excellent readability, suitable for most industries. Optional picture.",
+      photo_required: false, // Defaulting to no picture for versatility
+      layout_structure: "Balanced Single Column with Left-Aligned Headings.",
+      color_palette: {
+        primary_color: "#4CAF50", // Standard Green Accent
+        secondary_color: "#333333", 
+        background_color: "#F9F9F9" // Off-white
+      },
+      font_suggestions: {
+        header_font: "Calibri",
+        body_font: "Arial"
+      },
+      design_elements: {
+        divider_style: "Small Colored Dots/Icons for Bullets",
+        divider_color: "#4CAF50"
+      }
+    }
+  ];
+
+const fonts = {
+    "Serif": ["Times New Roman", "Georgia", "Garamond", "Palatino Linotype", "Cambria"],
+    "Sans-Serif": ["Arial", "Calibri", "Lato", "Open Sans", "Roboto"]
+};
+
 export default function ResumeBuilderPage() {
   const [resumeData, setResumeData] = useState({
     name: 'John Doe',
     summary: 'A brief summary about yourself...',
     skills: ['React', 'TypeScript', 'Node.js'],
+    profile_picture: '',
     contact: {
       email: 'john.doe@example.com',
       phone: '(123) 456-7890',
@@ -53,6 +123,16 @@ export default function ResumeBuilderPage() {
   const [jobDescription, setJobDescription] = useState('');
   const [analysisResult, setAnalysisResult] = useState<MatchAnalysis | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [selectedTemplate, setSelectedTemplate] = useState(templates[0]);
+  const [accentColor, setAccentColor] = useState(templates[0].color_palette.primary_color);
+  const [fontFamily, setFontFamily] = useState(templates[0].font_suggestions.body_font);
+  const [showBorders, setShowBorders] = useState(false);
+
+  useEffect(() => {
+    setAccentColor(selectedTemplate.color_palette.primary_color);
+    setFontFamily(selectedTemplate.font_suggestions.body_font);
+  }, [selectedTemplate]);
+
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { id, value } = e.target;
@@ -71,6 +151,17 @@ export default function ResumeBuilderPage() {
       setResumeData(prev => ({ ...prev, [id]: value }));
     }
   };
+
+  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            setResumeData(prev => ({...prev, profile_picture: event.target?.result as string}));
+        };
+        reader.readAsDataURL(e.target.files[0]);
+    }
+  };
+
 
   const handleEducationChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>, index: number) => {
     const { name, value } = e.target;
@@ -125,6 +216,13 @@ export default function ResumeBuilderPage() {
         alert('Failed to analyze resume. Please check the console for details.');
     } finally {
         setIsAnalyzing(false);
+    }
+  };
+  
+  const handleTemplateChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const template = templates.find(t => t.template_id === e.target.value);
+    if (template) {
+        setSelectedTemplate(template);
     }
   };
 
@@ -213,9 +311,56 @@ export default function ResumeBuilderPage() {
           
           <Card className="mb-6">
             <CardHeader>
+              <CardTitle>Style</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <div>
+                  <Label htmlFor="template">Template</Label>
+                  <select id="template" value={selectedTemplate.template_id} onChange={handleTemplateChange} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+                      {templates.map(t => <option key={t.template_id} value={t.template_id}>{t.style_category} - {t.description}</option>)}
+                  </select>
+                </div>
+                <div>
+                    <Label htmlFor="font-family">Font</Label>
+                    <select id="font-family" value={fontFamily} onChange={(e) => setFontFamily(e.target.value)} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+                        {Object.entries(fonts).map(([groupName, fontList]) => (
+                            <optgroup label={groupName} key={groupName}>
+                                {fontList.map(f => <option key={f} value={f}>{f}</option>)}
+                            </optgroup>
+                        ))}
+                    </select>
+                </div>
+                <div>
+                  <Label htmlFor="accent-color">Accent Color</Label>
+                  <Input id="accent-color" type="color" value={accentColor} onChange={(e) => setAccentColor(e.target.value)} />
+                </div>
+                 <div>
+                    <div className="flex items-center space-x-2">
+                        <input type="checkbox" id="show-borders" checked={showBorders} onChange={(e) => setShowBorders(e.target.checked)} />
+                        <Label htmlFor="show-borders">Show Borders</Label>
+                    </div>
+                </div>
+            </CardContent>
+          </Card>
+
+          <Card className="mb-6">
+            <CardHeader>
               <CardTitle>Contact</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
+              <div>
+                <Label htmlFor="profile_picture_upload">Profile Picture</Label>
+                <label htmlFor="profile_picture_upload" className="w-full border-2 border-dashed border-gray-300 rounded-md p-4 flex flex-col items-center justify-center cursor-pointer hover:bg-gray-100">
+                    <Upload className="h-8 w-8 text-gray-400 mb-2" />
+                    <span className="text-sm text-gray-500">Click to upload a photo</span>
+                    <Input id="profile_picture_upload" type="file" className="hidden" accept="image/*" onChange={handlePhotoUpload} />
+                </label>
+                {resumeData.profile_picture && (
+                    <div className="mt-4">
+                        <img src={resumeData.profile_picture} alt="Profile" className="h-24 w-24 rounded-full object-cover mx-auto"/>
+                    </div>
+                )}
+              </div>
               <div>
                 <Label htmlFor="name">Name</Label>
                 <Input id="name" value={resumeData.name} onChange={handleInputChange} placeholder="John Doe" />
@@ -366,27 +511,35 @@ export default function ResumeBuilderPage() {
       <div className="p-8 bg-white dark:bg-black overflow-y-auto">
         <div 
           className="max-w-4xl mx-auto"
+          style={{ fontFamily: `'${fontFamily}', sans-serif` }}
         >
           <div 
-            className="bg-white dark:bg-gray-950 shadow-lg rounded-lg p-8 mb-8"
+             className={cn(
+                "bg-white dark:bg-gray-950 shadow-lg rounded-lg p-8 mb-8",
+                { 'border-2': showBorders }
+            )}
+            style={{ borderColor: showBorders ? accentColor : 'transparent' }}
           >
-            <header className='text-center mb-6'>
-                <h2 className="text-3xl font-bold text-blue-800">{resumeData.name}</h2>
+             <header className='text-center mb-6'>
+                <h2 className="text-3xl font-bold" style={{ color: accentColor, fontFamily: `'${selectedTemplate.font_suggestions.header_font}', serif` }}>{resumeData.name}</h2>
                 <p className="text-sm text-gray-600">
                     {resumeData.contact.email} | {resumeData.contact.phone} | {resumeData.contact.location}
                 </p>
+                {selectedTemplate.photo_required && resumeData.profile_picture && (
+                    <img src={resumeData.profile_picture} alt="Profile" className="h-32 w-32 rounded-full object-cover mx-auto mt-4" />
+                )}
             </header>
             
             <section className='mb-6'>
-                <h3 className="font-bold text-lg mb-2 border-b-2 border-blue-800 text-blue-800">Summary</h3>
+                <h3 className="font-bold text-lg mb-2 border-b-2" style={{ borderColor: accentColor, color: accentColor, fontFamily: `'${selectedTemplate.font_suggestions.header_font}', serif` }}>Summary</h3>
                 <p className="text-sm text-gray-700">{resumeData.summary}</p>
             </section>
             
             <section className='mb-6'>
-                <h3 className="font-bold text-lg mb-2 border-b-2 border-blue-800 text-blue-800">Skills</h3>
+                <h3 className="font-bold text-lg mb-2 border-b-2" style={{ borderColor: accentColor, color: accentColor, fontFamily: `'${selectedTemplate.font_suggestions.header_font}', serif` }}>Skills</h3>
                 <div className="flex flex-wrap gap-2">
                     {resumeData.skills.map(skill => (
-                        <span key={skill} className="text-sm px-3 py-1 rounded-full bg-blue-800 text-white">
+                        <span key={skill} className="text-sm px-3 py-1 rounded-full text-white" style={{ backgroundColor: accentColor }}>
                             {skill}
                         </span>
                     ))}
@@ -394,7 +547,7 @@ export default function ResumeBuilderPage() {
             </section>
 
             <section className='mb-6'>
-                <h3 className="font-bold text-lg mb-2 border-b-2 border-blue-800 text-blue-800">Experience</h3>
+                <h3 className="font-bold text-lg mb-2 border-b-2" style={{ borderColor: accentColor, color: accentColor, fontFamily: `'${selectedTemplate.font_suggestions.header_font}', serif` }}>Experience</h3>
                 {resumeData.experience.map((exp, i) => (
                 <div key={`exp-${i}`} className="text-sm mb-4 text-gray-700">
                     <div className="flex justify-between">
@@ -410,7 +563,7 @@ export default function ResumeBuilderPage() {
             </section>
             
             <section>
-                <h3 className="font-bold text-lg mb-2 border-b-2 border-blue-800 text-blue-800">Education</h3>
+                <h3 className="font-bold text-lg mb-2 border-b-2" style={{ borderColor: accentColor, color: accentColor, fontFamily: `'${selectedTemplate.font_suggestions.header_font}', serif` }}>Education</h3>
                 {resumeData.education.map((edu, i) => (
                 <div key={`edu-${i}`} className="text-sm mb-2 text-gray-700">
                     <div className="flex justify-between">
