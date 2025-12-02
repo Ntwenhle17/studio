@@ -29,7 +29,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <SidebarTrigger asChild>
                 <Button size="icon" variant="outline">
                     <PanelLeft />
-                    <span className="sr-only">Toggle Menu</span>
                 </Button>
             </SidebarTrigger>
             <EcoSnapLogo />
