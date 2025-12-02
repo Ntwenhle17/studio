@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
-import { analyzeResume, type MatchAnalysis } from '@/ai/flows/analyze-resume';
+import { analyzeResume, type ATSAnalysis } from '@/ai/flows/analyze-resume';
 import { CircleCheck, CircleX, Lightbulb, Upload } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -175,7 +175,7 @@ export default function ResumeBuilderPage() {
     ]
   });
   const [jobDescription, setJobDescription] = useState('');
-  const [analysisResult, setAnalysisResult] = useState<MatchAnalysis | null>(null);
+  const [analysisResult, setAnalysisResult] = useState<ATSAnalysis | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState(templates[0]);
   const [accentColor, setAccentColor] = useState(templates[0].color_palette.primary_color);
@@ -426,7 +426,7 @@ export default function ResumeBuilderPage() {
                 </p>
             </div>
             {selectedTemplate.photo_required && resumeData.profile_picture && (
-                <img src={resumeData.profile_picture} alt="Profile" className="h-28 w-28 rounded-md object-cover" style={{borderColor: accentColor}} />
+                <img src={resumeData.profile_picture} alt="Profile" className="h-28 w-28 rounded-md object-cover" />
             )}
         </header>
         
@@ -517,26 +517,21 @@ export default function ResumeBuilderPage() {
                         <Card>
                             <CardHeader>
                                 <CardTitle>ATS Match Report</CardTitle>
-                                <CardDescription>{analysisResult.summary_message}</CardDescription>
                             </CardHeader>
                             <CardContent className="space-y-4">
                                 <div>
-                                    <Label>Overall Score: {analysisResult.overall_score_percent}%</Label>
-                                    <Progress value={analysisResult.overall_score_percent} className="w-full" />
+                                    <Label>Overall Score: {analysisResult.ats_match_report.section_score_percent}%</Label>
+                                    <Progress value={analysisResult.ats_match_report.section_score_percent} className="w-full" />
                                 </div>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                  <div>
-                                    <h4 className="font-semibold mb-2">Strengths</h4>
-                                    <ul className="list-disc list-inside text-sm space-y-1">
-                                      {analysisResult.strengths.map((s, i) => <li key={`strength-${i}`}>{s.description}</li>)}
-                                    </ul>
-                                  </div>
-                                  <div>
-                                    <h4 className="font-semibold mb-2">Weaknesses</h4>
-                                    <ul className="list-disc list-inside text-sm space-y-1">
-                                      {analysisResult.weaknesses.map((w, i) => <li key={`weakness-${i}`}>{w.description}</li>)}
-                                    </ul>
-                                  </div>
+                                <div>
+                                    <h4 className="font-semibold mb-2">Top Keywords Required</h4>
+                                    <div className="flex flex-wrap gap-2">
+                                        {analysisResult.ats_match_report.top_keywords_required.map((keyword, i) => (
+                                            <span key={`keyword-${i}`} className="bg-secondary text-secondary-foreground text-xs font-medium me-2 px-2.5 py-0.5 rounded-full">
+                                                {keyword}
+                                            </span>
+                                        ))}
+                                    </div>
                                 </div>
                             </CardContent>
                         </Card>
@@ -544,12 +539,12 @@ export default function ResumeBuilderPage() {
                           <CardHeader><CardTitle>Keyword Match Details</CardTitle></CardHeader>
                           <CardContent>
                             <ul className="space-y-2">
-                              {analysisResult.skills_match_detail.map((skill, i) => (
+                              {analysisResult.ats_match_report.keyword_match_detail.map((skill, i) => (
                                 <li key={`skill-match-${i}`} className="flex items-start text-sm">
-                                  {skill.is_matched ? <CircleCheck className="h-4 w-4 text-green-500 mr-2 mt-0.5 shrink-0" /> : <CircleX className="h-4 w-4 text-red-500 mr-2 mt-0.5 shrink-0" />}
+                                  {skill.is_present ? <CircleCheck className="h-4 w-4 text-green-500 mr-2 mt-0.5 shrink-0" /> : <CircleX className="h-4 w-4 text-red-500 mr-2 mt-0.5 shrink-0" />}
                                   <div>
-                                    <span className="font-semibold">{skill.skill_or_requirement}: </span>
-                                    <span>{skill.evidence}</span>
+                                    <span className="font-semibold">{skill.keyword}: </span>
+                                    <span>Suggested Section: {skill.suggested_section}</span>
                                   </div>
                                 </li>
                               ))}
@@ -557,13 +552,17 @@ export default function ResumeBuilderPage() {
                           </CardContent>
                         </Card>
                          <Card>
-                            <CardHeader><CardTitle>AI Improvement Suggestions</CardTitle></CardHeader>
+                            <CardHeader><CardTitle>AI Content Suggestions</CardTitle></CardHeader>
                             <CardContent className="space-y-4">
                                 <div>
-                                    <h4 className="font-semibold mb-2 flex items-center"><Lightbulb className="h-4 w-4 mr-2" />Content Suggestions</h4>
+                                    <h4 className="font-semibold mb-2 flex items-center"><Lightbulb className="h-4 w-4 mr-2" />Rewritten Summary/Bullets</h4>
                                     <ul className="list-disc list-inside text-sm space-y-1 bg-blue-50 p-3 rounded-md">
-                                        {analysisResult.improvement_suggestions.map((s, i) => <li key={`suggestion-${i}`}>{s.suggestion}</li>)}
+                                        {analysisResult.ai_content_suggestions.rewritten_summary_or_bullets.map((s, i) => <li key={`suggestion-${i}`}>{s}</li>)}
                                     </ul>
+                                </div>
+                                <div>
+                                    <h4 className="font-semibold mb-2 flex items-center">Next Step Advice</h4>
+                                    <p className="text-sm bg-amber-50 p-3 rounded-md">{analysisResult.ai_content_suggestions.next_step_advice}</p>
                                 </div>
                             </CardContent>
                         </Card>

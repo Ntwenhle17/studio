@@ -1,27 +1,31 @@
 'use server';
 /**
- * @fileoverview A flow that analyzes a resume against a job description.
+ * @fileoverview A flow that analyzes a resume against a job description for ATS friendliness.
  */
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 
-const MatchAnalysisSchema = z.object({
-  overall_score_percent: z.number().int().min(0).max(100).describe("An integer from 0 to 100 representing the overall match quality."),
-  summary_message: z.string().describe("A brief, one-sentence summary of the overall match quality."),
-  strengths: z.array(z.object({ description: z.string().describe("Specific CV strength relative to the job description.") })),
-  weaknesses: z.array(z.object({ description: z.string().describe("Critical weakness or missing skill from the CV relative to the job description.") })),
-  improvement_suggestions: z.array(z.object({ suggestion: z.string().describe("Actionable suggestion to improve the CV for this job.") })),
-  skills_match_detail: z.array(z.object({
-    skill_or_requirement: z.string().describe("Specific skill or requirement from the job description (e.g., 'SQL proficiency')."),
-    is_matched: z.boolean().describe("True if the skill is present in the resume, false otherwise."),
-    evidence: z.string().describe("Brief justification or location in the CV where the skill is mentioned. If not matched, explain why."),
-  })),
+const ATSAnalysisSchema = z.object({
+  ats_match_report: z.object({
+    section_score_percent: z.number().int().min(0).max(100).describe("An integer from 0 to 100 representing the overall ATS match score."),
+    top_keywords_required: z.array(z.string()).describe("Up to 10 of the most critical keywords or skills required by the job description."),
+    keyword_match_detail: z.array(z.object({
+      keyword: z.string().describe("A specific keyword from the job description."),
+      is_present: z.boolean().describe("True if the keyword is found in the resume, false otherwise."),
+      suggested_section: z.string().describe("The best section of the CV to place this keyword (e.g., 'Skills', 'Experience - Project X')."),
+    })).describe("A detailed breakdown of how top keywords match."),
+  }),
+  ai_content_suggestions: z.object({
+    rewritten_summary_or_bullets: z.array(z.string()).describe("Specific, rewritten bullet points or summary sentences tailored to the job description, using action verbs and quantifiable achievements."),
+    next_step_advice: z.string().describe("A single, actionable piece of advice for the user to improve their resume further (e.g., 'Focus on adding metrics to your achievements.')."),
+  }),
 });
 
-export type MatchAnalysis = z.infer<typeof MatchAnalysisSchema>;
 
-export async function analyzeResume(input: { resume: any; jobDescription: string; }): Promise<MatchAnalysis> {
+export type ATSAnalysis = z.infer<typeof ATSAnalysisSchema>;
+
+export async function analyzeResume(input: { resume: any; jobDescription: string; }): Promise<ATSAnalysis> {
   // Convert resume object to a string for the prompt
   const resumeAsText = `
     Name: ${input.resume.name}
@@ -58,9 +62,10 @@ export async function analyzeResume(input: { resume: any; jobDescription: string
 const prompt = ai.definePrompt({
   name: 'analyzeResumePrompt',
   input: { schema: z.object({ resume: z.string(), jobDescription: z.string() }) },
-  output: { schema: MatchAnalysisSchema },
+  output: { schema: ATSAnalysisSchema },
   prompt: `
-    You are an expert HR recruiter and resume analyst. Your task is to analyze the provided resume against the given job description and return a detailed analysis in JSON format.
+    You are an expert HR recruiter and resume analyst specializing in optimizing resumes for Applicant Tracking Systems (ATS). 
+    Your task is to analyze the provided resume against the given job description and return a detailed analysis in JSON format.
 
     Job Description:
     ---
@@ -72,12 +77,12 @@ const prompt = ai.definePrompt({
     {{{resume}}}
     ---
 
-    Carefully compare the resume to the job description and evaluate the candidate's suitability. 
-    - Calculate an overall match score from 0 to 100.
-    - Identify key strengths that align with the job requirements.
-    - Pinpoint critical weaknesses or missing qualifications.
-    - Provide actionable suggestions for how the candidate could improve their resume to better fit this specific role.
-    - Create a detailed breakdown of up to 10 key skills or requirements from the job description, indicating whether the resume demonstrates that skill and providing evidence.
+    Carefully compare the resume to the job description and evaluate its ATS-friendliness.
+    - Calculate an overall ATS match score from 0 to 100.
+    - Identify the top 10 most important keywords from the job description.
+    - For each keyword, determine if it's present in the resume and suggest the best section to include it.
+    - Provide specific, rewritten bullet points or summary sentences that are tailored to the job description.
+    - Offer a single, actionable piece of next-step advice.
   `,
 });
 
@@ -86,7 +91,7 @@ const analyzeResumeFlow = ai.defineFlow(
   {
     name: 'analyzeResumeFlow',
     inputSchema: z.object({ resume: z.string(), jobDescription: z.string() }),
-    outputSchema: MatchAnalysisSchema,
+    outputSchema: ATSAnalysisSchema,
   },
   async (input) => {
     const { output } = await prompt(input);
