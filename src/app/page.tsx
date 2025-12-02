@@ -13,6 +13,40 @@ const months = [
   'July', 'August', 'September', 'October', 'November', 'December'
 ];
 
+const templates = [
+    {
+      "template_id": "classic_1",
+      "style_category": "Classic",
+      "description": "Timeless, clean layout focusing on readability and structure.",
+      "color_palette": {
+        "primary_color": "#005691", // Navy Blue
+        "secondary_color": "#333333", // Dark Gray text
+        "background_color": "#FFFFFF" // White
+      }
+    },
+    {
+      "template_id": "classic_2",
+      "style_category": "Classic",
+      "description": "A refined, two-column layout with ample white space.",
+      "color_palette": {
+        "primary_color": "#5A5A5A", // Medium Gray
+        "secondary_color": "#000000", // Black text
+        "background_color": "#F9F9F9" // Off-White
+      }
+    },
+    {
+      "template_id": "modern_1",
+      "style_category": "Modern",
+      "description": "Bold, clean lines with a striking accent color and asymmetric design.",
+      "color_palette": {
+        "primary_color": "#FF6F00", // Vibrant Orange
+        "secondary_color": "#333333", // Dark Gray
+        "background_color": "#FFFFFF"
+      }
+    }
+];
+
+
 export default function ResumeBuilderPage() {
   const [resumeData, setResumeData] = useState({
     name: 'John Doe',
@@ -43,6 +77,14 @@ export default function ResumeBuilderPage() {
       }
     ]
   });
+  const [selectedTemplate, setSelectedTemplate] = useState(templates[0]);
+
+  const handleTemplateChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const template = templates.find(t => t.template_id === e.target.value);
+    if (template) {
+      setSelectedTemplate(template);
+    }
+  };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { id, value } = e.target;
@@ -93,6 +135,23 @@ export default function ResumeBuilderPage() {
       <div className="bg-gray-50 dark:bg-gray-900 p-8 overflow-y-auto">
         <div className="max-w-2xl mx-auto">
           <h1 className="text-3xl font-bold mb-6">Resume Builder</h1>
+
+          <Card className="mb-6">
+            <CardHeader>
+              <CardTitle>Template</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Label htmlFor="template-select">Choose a template</Label>
+              <select 
+                id="template-select"
+                value={selectedTemplate.template_id} 
+                onChange={handleTemplateChange}
+                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+              >
+                {templates.map(t => <option key={t.template_id} value={t.template_id}>{t.style_category} - {t.description}</option>)}
+              </select>
+            </CardContent>
+          </Card>
           
           <Card className="mb-6">
             <CardHeader>
@@ -239,22 +298,34 @@ export default function ResumeBuilderPage() {
       </div>
       
       <div className="p-8 bg-white dark:bg-black overflow-y-auto">
-        <div className="max-w-4xl mx-auto">
-          <h2 className="text-2xl font-bold mb-6">Preview & Analysis</h2>
-          <div className="bg-white dark:bg-gray-950 shadow-lg rounded-lg p-8 mb-8">
-            <h3 className="text-xl font-bold">{resumeData.name}</h3>
-            <p className="text-sm text-gray-500">{resumeData.email} | {resumeData.phone} | {resumeData.location}</p>
+        <div 
+          className="max-w-4xl mx-auto"
+          style={{ 
+            '--primary-color': selectedTemplate.color_palette.primary_color,
+            '--secondary-color': selectedTemplate.color_palette.secondary_color,
+            '--background-color': selectedTemplate.color_palette.background_color,
+          } as React.CSSProperties}
+        >
+          <div className="bg-white dark:bg-gray-950 shadow-lg rounded-lg p-8 mb-8" style={{ backgroundColor: 'var(--background-color)' }}>
+            <h3 className="text-xl font-bold" style={{ color: 'var(--primary-color)' }}>{resumeData.name}</h3>
+            <p className="text-sm text-gray-500" style={{ color: 'var(--secondary-color)' }}>{resumeData.email} | {resumeData.phone} | {resumeData.location}</p>
             <hr className="my-4" />
             
-            <h4 className="font-bold text-lg mb-2">Summary</h4>
-            <p className="text-sm mb-4">{resumeData.summary}</p>
+            <h4 className="font-bold text-lg mb-2" style={{ color: 'var(--primary-color)' }}>Summary</h4>
+            <p className="text-sm mb-4" style={{ color: 'var(--secondary-color)' }}>{resumeData.summary}</p>
             
-            <h4 className="font-bold text-lg mb-2">Skills</h4>
-            <p className="text-sm mb-4">{resumeData.skills.join(' • ')}</p>
+            <h4 className="font-bold text-lg mb-2" style={{ color: 'var(--primary-color)' }}>Skills</h4>
+            <div className="flex flex-wrap gap-2 mb-4">
+                {resumeData.skills.map(skill => (
+                    <span key={skill} className="text-sm px-2 py-1 rounded" style={{ backgroundColor: 'var(--primary-color)', color: 'var(--background-color)'}}>
+                        {skill}
+                    </span>
+                ))}
+            </div>
 
-            <h4 className="font-bold text-lg mb-2">Experience</h4>
+            <h4 className="font-bold text-lg mb-2" style={{ color: 'var(--primary-color)' }}>Experience</h4>
             {resumeData.experience.map((exp, i) => (
-              <div key={i} className="text-sm mb-4">
+              <div key={i} className="text-sm mb-4" style={{ color: 'var(--secondary-color)' }}>
                 <div className="flex justify-between">
                   <p className="font-semibold">{exp.job_title}</p>
                   <p className="text-gray-500">{exp.start_month.substring(0,3)} {exp.start_year} - {exp.end_month.substring(0,3)} {exp.end_year}</p>
@@ -264,9 +335,9 @@ export default function ResumeBuilderPage() {
               </div>
             ))}
 
-            <h4 className="font-bold text-lg mb-2">Education</h4>
+            <h4 className="font-bold text-lg mb-2" style={{ color: 'var(--primary-color)' }}>Education</h4>
             {resumeData.education.map((edu, i) => (
-              <div key={i} className="text-sm mb-2">
+              <div key={i} className="text-sm mb-2" style={{ color: 'var(--secondary-color)' }}>
                 <div className="flex justify-between">
                    <p className="font-semibold">{edu.qualification}</p>
                    <p className="text-gray-500">{edu.start_month.substring(0,3)} {edu.start_year} - {edu.end_month.substring(0,3)} {edu.end_year}</p>
