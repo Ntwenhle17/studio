@@ -426,7 +426,7 @@ export default function ResumeBuilderPage() {
                 </p>
             </div>
             {selectedTemplate.photo_required && resumeData.profile_picture && (
-                <img src={resumeData.profile_picture} alt="Profile" className="h-28 w-28 rounded-md object-cover border-4" style={{borderColor: accentColor}} />
+                <img src={resumeData.profile_picture} alt="Profile" className="h-28 w-28 rounded-md object-cover" style={{borderColor: accentColor}} />
             )}
         </header>
         
