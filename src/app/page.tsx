@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -78,6 +78,12 @@ export default function ResumeBuilderPage() {
     ]
   });
   const [selectedTemplate, setSelectedTemplate] = useState(templates[0]);
+  const [accentColor, setAccentColor] = useState(selectedTemplate.color_palette.primary_color);
+
+  useEffect(() => {
+    setAccentColor(selectedTemplate.color_palette.primary_color);
+  }, [selectedTemplate]);
+
 
   const handleTemplateChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const template = templates.find(t => t.template_id === e.target.value);
@@ -138,18 +144,30 @@ export default function ResumeBuilderPage() {
 
           <Card className="mb-6">
             <CardHeader>
-              <CardTitle>Template</CardTitle>
+              <CardTitle>Style</CardTitle>
             </CardHeader>
-            <CardContent>
-              <Label htmlFor="template-select">Choose a template</Label>
-              <select 
-                id="template-select"
-                value={selectedTemplate.template_id} 
-                onChange={handleTemplateChange}
-                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-              >
-                {templates.map(t => <option key={t.template_id} value={t.template_id}>{t.style_category} - {t.description}</option>)}
-              </select>
+            <CardContent className="space-y-4">
+              <div>
+                <Label htmlFor="template-select">Template</Label>
+                <select 
+                  id="template-select"
+                  value={selectedTemplate.template_id} 
+                  onChange={handleTemplateChange}
+                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                >
+                  {templates.map(t => <option key={t.template_id} value={t.template_id}>{t.style_category} - {t.description}</option>)}
+                </select>
+              </div>
+              <div>
+                <Label htmlFor="accent-color">Accent Color</Label>
+                <Input 
+                  id="accent-color"
+                  type="color" 
+                  value={accentColor} 
+                  onChange={(e) => setAccentColor(e.target.value)} 
+                  className="w-full h-10 p-1"
+                />
+              </div>
             </CardContent>
           </Card>
           
@@ -301,7 +319,7 @@ export default function ResumeBuilderPage() {
         <div 
           className="max-w-4xl mx-auto"
           style={{ 
-            '--primary-color': selectedTemplate.color_palette.primary_color,
+            '--primary-color': accentColor,
             '--secondary-color': selectedTemplate.color_palette.secondary_color,
             '--background-color': selectedTemplate.color_palette.background_color,
           } as React.CSSProperties}
@@ -351,3 +369,5 @@ export default function ResumeBuilderPage() {
     </div>
   );
 }
+
+    
