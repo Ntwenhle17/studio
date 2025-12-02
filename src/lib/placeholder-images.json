@@ -1,3 +1,40 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "avatar1",
+      "description": "User avatar 1",
+      "imageUrl": "https://images.unsplash.com/photo-1530268729831-4b0b9e170218?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8cGVyc29uJTIwZmFjZXxlbnwwfHx8fDE3NjQ2NDM0Njh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person face"
+    },
+    {
+      "id": "avatar2",
+      "description": "User avatar 2",
+      "imageUrl": "https://images.unsplash.com/flagged/photo-1570612861542-284f4c12e75f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxwZXJzb24lMjBmYWNlfGVufDB8fHx8MTc2NDY0MzQ2OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person face"
+    },
+    {
+      "id": "avatar3",
+      "description": "User avatar 3",
+      "imageUrl": "https://images.unsplash.com/photo-1521146764736-56c929d59c83?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxwZXJzb24lMjBmYWNlfGVufDB8fHx8MTc2NDY0MzQ2OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person face"
+    },
+    {
+      "id": "guide_plastic",
+      "description": "Plastic bottles for recycling guide",
+      "imageUrl": "https://images.unsplash.com/photo-1536939459926-301728717817?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxwbGFzdGljJTIwYm90dGxlc3xlbnwwfHx8fDE3NjQ2NjU1NDR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "plastic bottles"
+    },
+    {
+      "id": "guide_paper",
+      "description": "Stack of newspapers for recycling guide",
+      "imageUrl": "https://images.unsplash.com/photo-1573812195421-50a396d17893?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxuZXdzcGFwZXJzJTIwc3RhY2t8ZW58MHx8fHwxNzY0NjY3MTc2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "newspapers stack"
+    },
+    {
+      "id": "guide_glass",
+      "description": "Glass jars for recycling guide",
+      "imageUrl": "https://images.unsplash.com/photo-1731412466165-f5b0d05ee5f5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxnbGFzcyUyMGphcnN8ZW58MHx8fHwxNzY0NjY1NTQ0fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "glass jars"
+    }
+  ]
 }
