@@ -17,31 +17,61 @@ const templates = [
     {
       "template_id": "classic_1",
       "style_category": "Classic",
-      "description": "Timeless, clean layout focusing on readability and structure.",
+      "description": "Traditional, highly readable single-column layout with serif fonts.",
       "color_palette": {
-        "primary_color": "#005691", // Navy Blue
-        "secondary_color": "#333333", // Dark Gray text
-        "background_color": "#FFFFFF" // White
+        "primary_color": "#005691",
+        "secondary_color": "#333333",
+        "background_color": "#FFFFFF"
       }
     },
     {
       "template_id": "classic_2",
       "style_category": "Classic",
-      "description": "A refined, two-column layout with ample white space.",
+      "description": "A refined two-column classic layout, professional and space-efficient.",
       "color_palette": {
-        "primary_color": "#5A5A5A", // Medium Gray
-        "secondary_color": "#000000", // Black text
-        "background_color": "#F9F9F9" // Off-White
+        "primary_color": "#5A5A5A",
+        "secondary_color": "#000000",
+        "background_color": "#F0F0F0"
       }
     },
     {
       "template_id": "modern_1",
       "style_category": "Modern",
-      "description": "Bold, clean lines with a striking accent color and asymmetric design.",
+      "description": "Bold design with a vibrant accent color and strong visual hierarchy.",
       "color_palette": {
-        "primary_color": "#FF6F00", // Vibrant Orange
-        "secondary_color": "#333333", // Dark Gray
+        "primary_color": "#FF6F00",
+        "secondary_color": "#333333",
         "background_color": "#FFFFFF"
+      }
+    },
+    {
+      "template_id": "modern_2",
+      "style_category": "Modern",
+      "description": "Minimalist, utilizing negative space and highly readable sans-serif fonts.",
+      "color_palette": {
+        "primary_color": "#1A237E",
+        "secondary_color": "#000000",
+        "background_color": "#F7F7F7"
+      }
+    },
+    {
+      "template_id": "formal_1",
+      "style_category": "Formal",
+      "description": "Structured and conservative, optimized for long-form, corporate content.",
+      "color_palette": {
+        "primary_color": "#4A4A4A",
+        "secondary_color": "#111111",
+        "background_color": "#FFFFFF"
+      }
+    },
+    {
+      "template_id": "formal_2",
+      "style_category": "Formal",
+      "description": "Highly organized, utilizing light borders for data segmentation.",
+      "color_palette": {
+        "primary_color": "#004D40",
+        "secondary_color": "#212121",
+        "background_color": "#FFFFFB"
       }
     }
 ];
