@@ -76,6 +76,8 @@ const templates = [
     }
 ];
 
+const serifFonts = [ "Times New Roman", "Georgia", "Garamond", "Palatino Linotype", "Cambria" ];
+const sansSerifFonts = [ "Arial", "Calibri", "Lato", "Open Sans", "Roboto" ];
 
 export default function ResumeBuilderPage() {
   const [resumeData, setResumeData] = useState({
@@ -110,6 +112,7 @@ export default function ResumeBuilderPage() {
   const [selectedTemplate, setSelectedTemplate] = useState(templates[0]);
   const [accentColor, setAccentColor] = useState(selectedTemplate.color_palette.primary_color);
   const [showBorders, setShowBorders] = useState(false);
+  const [font, setFont] = useState('Arial');
 
   useEffect(() => {
     setAccentColor(selectedTemplate.color_palette.primary_color);
@@ -187,6 +190,22 @@ export default function ResumeBuilderPage() {
                   className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                 >
                   {templates.map(t => <option key={t.template_id} value={t.template_id}>{t.style_category} - {t.description}</option>)}
+                </select>
+              </div>
+              <div>
+                <Label htmlFor="font-select">Font</Label>
+                <select
+                  id="font-select"
+                  value={font}
+                  onChange={(e) => setFont(e.target.value)}
+                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                >
+                  <optgroup label="Serif">
+                    {serifFonts.map(f => <option key={f} value={f}>{f}</option>)}
+                  </optgroup>
+                  <optgroup label="Sans-Serif">
+                    {sansSerifFonts.map(f => <option key={f} value={f}>{f}</option>)}
+                  </optgroup>
                 </select>
               </div>
               <div>
@@ -363,6 +382,7 @@ export default function ResumeBuilderPage() {
             '--primary-color': accentColor,
             '--secondary-color': selectedTemplate.color_palette.secondary_color,
             '--background-color': selectedTemplate.color_palette.background_color,
+            fontFamily: font,
           } as React.CSSProperties}
         >
           <div 
@@ -413,5 +433,3 @@ export default function ResumeBuilderPage() {
     </div>
   );
 }
-
-    
