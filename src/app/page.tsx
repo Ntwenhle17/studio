@@ -6,9 +6,6 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Progress } from '@/components/ui/progress';
-import { analyzeResume, type MatchAnalysis } from '@/ai/flows/analyze-resume';
-import { CheckCircle, XCircle } from 'lucide-react';
 
 export default function ResumeBuilderPage() {
   const [resumeData, setResumeData] = useState({
@@ -18,30 +15,40 @@ export default function ResumeBuilderPage() {
     location: 'San Francisco, CA',
     summary: 'A brief summary about yourself...',
     skills: ['React', 'TypeScript', 'Node.js'],
-    experience: [],
-    education: [],
+    education: [
+        {
+            institution: 'University of California, Berkeley',
+            qualification: 'B.S. in Computer Science',
+            start_year: '2018',
+            end_year: '2022',
+        }
+    ],
   });
-
-  const [jobDescription, setJobDescription] = useState('');
-  const [analysis, setAnalysis] = useState<MatchAnalysis | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { id, value } = e.target;
-    setResumeData(prev => ({ ...prev, [id]: value }));
-  };
-  
-  const handleAnalyze = async () => {
-    setIsLoading(true);
-    setAnalysis(null);
-    try {
-      const result = await analyzeResume({ resume: resumeData, jobDescription });
-      setAnalysis(result);
-    } catch (error) {
-      console.error("Analysis failed:", error);
-    } finally {
-      setIsLoading(false);
+    if (id === 'skills') {
+      setResumeData(prev => ({ ...prev, skills: value.split(',').map(skill => skill.trim()) }));
+    } else {
+      setResumeData(prev => ({ ...prev, [id]: value }));
     }
+  };
+
+  const handleEducationChange = (e: React.ChangeEvent<HTMLInputElement>, index: number) => {
+    const { id, value } = e.target;
+    const newEducation = [...resumeData.education];
+    (newEducation[index] as any)[id] = value;
+    setResumeData(prev => ({ ...prev, education: newEducation }));
+  };
+
+  const addEducation = () => {
+    setResumeData(prev => ({
+      ...prev,
+      education: [
+        ...prev.education,
+        { institution: '', qualification: '', start_year: '', end_year: '' }
+      ]
+    }));
   };
 
   return (
@@ -85,22 +92,43 @@ export default function ResumeBuilderPage() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="mb-6">
             <CardHeader>
-              <CardTitle>Job Description Analysis</CardTitle>
-              <CardDescription>Paste the job description below to analyze your resume against it.</CardDescription>
+              <CardTitle>Skills</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <Textarea id="skills" value={resumeData.skills.join(', ')} onChange={handleInputChange} placeholder="Enter skills separated by commas" />
+            </CardContent>
+          </Card>
+          
+          <Card className="mb-6">
+            <CardHeader>
+              <CardTitle>Education</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <Textarea 
-                id="jobDescription" 
-                value={jobDescription} 
-                onChange={(e) => setJobDescription(e.target.value)} 
-                placeholder="Paste the job description here..." 
-                rows={10}
-              />
-              <Button onClick={handleAnalyze} disabled={isLoading || !jobDescription.trim()}>
-                {isLoading ? 'Analyzing...' : 'Analyze'}
-              </Button>
+              {resumeData.education.map((edu, index) => (
+                <div key={index} className="space-y-2 border p-4 rounded-md">
+                   <div>
+                    <Label htmlFor={`institution-${index}`}>Institution</Label>
+                    <Input id="institution" value={edu.institution} onChange={(e) => handleEducationChange(e, index)} placeholder="MIT" />
+                  </div>
+                  <div>
+                    <Label htmlFor={`qualification-${index}`}>Qualification</Label>
+                    <Input id="qualification" value={edu.qualification} onChange={(e) => handleEducationChange(e, index)} placeholder="M.Sc. Computer Science" />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                        <Label htmlFor={`start_year-${index}`}>Start Year</Label>
+                        <Input id="start_year" value={edu.start_year} onChange={(e) => handleEducationChange(e, index)} placeholder="2018" />
+                    </div>
+                    <div>
+                        <Label htmlFor={`end_year-${index}`}>End Year</Label>
+                        <Input id="end_year" value={edu.end_year} onChange={(e) => handleEducationChange(e, index)} placeholder="2022" />
+                    </div>
+                  </div>
+                </div>
+              ))}
+              <Button onClick={addEducation} variant="outline">Add Education</Button>
             </CardContent>
           </Card>
         </div>
@@ -114,86 +142,22 @@ export default function ResumeBuilderPage() {
             <p className="text-sm text-gray-500">{resumeData.email} | {resumeData.phone} | {resumeData.location}</p>
             <hr className="my-4" />
             <h4 className="font-bold text-lg mb-2">Summary</h4>
-            <p className="text-sm">{resumeData.summary}</p>
-          </div>
+            <p className="text-sm mb-4">{resumeData.summary}</p>
+            
+            <h4 className="font-bold text-lg mb-2">Skills</h4>
+            <p className="text-sm mb-4">{resumeData.skills.join(' • ')}</p>
 
-          {isLoading && (
-            <div className="text-center">
-              <p>Analyzing your resume against the job description...</p>
-              <p className="text-sm text-muted-foreground">This may take a moment.</p>
-            </div>
-          )}
-
-          {analysis && (
-            <div className="space-y-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Overall Match Score</CardTitle>
-                  <CardDescription>{analysis.summary_message}</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <Progress value={analysis.overall_score_percent} className="w-full" />
-                   <p className="text-2xl font-bold text-center mt-2">{analysis.overall_score_percent}%</p>
-                </CardContent>
-              </Card>
-
-              <div className="grid md:grid-cols-2 gap-6">
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="text-green-600">Strengths</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <ul className="list-disc list-inside space-y-2">
-                      {analysis.strengths.map((item, i) => <li key={i}>{item.description}</li>)}
-                    </ul>
-                  </CardContent>
-                </Card>
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="text-red-600">Weaknesses</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                     <ul className="list-disc list-inside space-y-2">
-                      {analysis.weaknesses.map((item, i) => <li key={i}>{item.description}</li>)}
-                    </ul>
-                  </CardContent>
-                </Card>
+            <h4 className="font-bold text-lg mb-2">Education</h4>
+            {resumeData.education.map((edu, i) => (
+              <div key={i} className="text-sm mb-2">
+                <p className="font-semibold">{edu.institution}</p>
+                <div className="flex justify-between">
+                  <p>{edu.qualification}</p>
+                  <p>{edu.start_year} - {edu.end_year}</p>
+                </div>
               </div>
-
-               <Card>
-                <CardHeader>
-                  <CardTitle>Improvement Suggestions</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <ul className="list-disc list-inside space-y-2">
-                    {analysis.improvement_suggestions.map((item, i) => <li key={i}>{item.suggestion}</li>)}
-                  </ul>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle>Skills Match Details</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <ul className="space-y-3">
-                    {analysis.skills_match_detail.map((item, i) => (
-                      <li key={i} className="flex items-start">
-                        {item.is_matched ? 
-                          <CheckCircle className="h-5 w-5 text-green-500 mr-3 mt-0.5 flex-shrink-0" /> : 
-                          <XCircle className="h-5 w-5 text-red-500 mr-3 mt-0.5 flex-shrink-0" />
-                        }
-                        <div>
-                          <p className="font-semibold">{item.skill_or_requirement}</p>
-                          <p className="text-sm text-muted-foreground">{item.evidence}</p>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </CardContent>
-              </Card>
-            </div>
-          )}
+            ))}
+          </div>
         </div>
       </div>
     </div>
