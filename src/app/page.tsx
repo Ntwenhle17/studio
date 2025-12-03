@@ -8,7 +8,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import { analyzeResume, type ATSAnalysis } from '@/ai/flows/analyze-resume';
-import { CircleCheck, CircleX, Lightbulb, Upload, HelpCircle, Star, Trash2 } from 'lucide-react';
+import { generateCoverLetter } from '@/ai/flows/generate-cover-letter';
+import { CircleCheck, CircleX, Lightbulb, Upload, HelpCircle, Star, Trash2, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const years = Array.from({ length: 50 }, (_, i) => (new Date().getFullYear() - i).toString());
@@ -174,6 +175,10 @@ export default function ResumeBuilderPage() {
   const [accentColor, setAccentColor] = useState(templates[0].color_palette.primary_color);
   const [fontFamily, setFontFamily] = useState(templates[0].font_suggestions.body_font);
   const [showBorders, setShowBorders] = useState(false);
+  const [showCoverLetterModal, setShowCoverLetterModal] = useState(false);
+  const [coverLetterContent, setCoverLetterContent] = useState('');
+  const [isGeneratingCoverLetter, setIsGeneratingCoverLetter] = useState(false);
+
 
   useEffect(() => {
     setAccentColor(selectedTemplate.color_palette.primary_color);
@@ -225,6 +230,11 @@ export default function ResumeBuilderPage() {
       ]
     }));
   };
+  
+  const removeEducation = (index: number) => {
+    const newEducation = resumeData.education.filter((_, i) => i !== index);
+    setResumeData(prev => ({ ...prev, education: newEducation }));
+  };
 
   const handleExperienceChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>, index: number) => {
     const { name, value } = e.target;
@@ -245,6 +255,11 @@ export default function ResumeBuilderPage() {
         { job_title: '', company: '', start_month: 'January', start_year: new Date().getFullYear().toString(), end_month: 'Present', end_year: 'Present', responsibilities: [], location: '' }
       ]
     }));
+  };
+  
+  const removeExperience = (index: number) => {
+    const newExperience = resumeData.experience.filter((_, i) => i !== index);
+    setResumeData(prev => ({ ...prev, experience: newExperience }));
   };
 
   const handleLanguageChange = (index: number, field: 'language' | 'proficiency_level_name', value: string) => {
@@ -291,6 +306,22 @@ export default function ResumeBuilderPage() {
     }
   };
   
+  const handleGenerateCoverLetter = async () => {
+    setShowCoverLetterModal(true);
+    setIsGeneratingCoverLetter(true);
+    setCoverLetterContent('');
+    try {
+        const result = await generateCoverLetter({ resume: resumeData, jobDescription });
+        setCoverLetterContent(result.coverLetter);
+    } catch (error) {
+        console.error("Error generating cover letter:", error);
+        setCoverLetterContent('Failed to generate cover letter. Please try again.');
+    } finally {
+        setIsGeneratingCoverLetter(false);
+    }
+  };
+
+
   const handleTemplateChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const template = templates.find(t => t.template_id === e.target.value);
     if (template) {
@@ -551,349 +582,392 @@ export default function ResumeBuilderPage() {
   }
 
   return (
-    <div className="grid md:grid-cols-2 min-h-screen">
-      <div className="bg-gray-50 dark:bg-gray-900 p-8 overflow-y-auto">
-        <div className="max-w-2xl mx-auto">
-          <h1 className="text-3xl font-bold mb-6">Resume Builder</h1>
+    <>
+      <div className="grid md:grid-cols-2 min-h-screen">
+        <div className="bg-gray-50 dark:bg-gray-900 p-8 overflow-y-auto">
+          <div className="max-w-2xl mx-auto">
+            <h1 className="text-3xl font-bold mb-6">Resume Builder</h1>
 
-          <Card className="mb-6">
-            <CardHeader>
-                <CardTitle>AI-Powered Analysis</CardTitle>
-                <CardDescription>Paste a job description below to get an ATS match report and content suggestions.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                <Textarea 
-                    id="job-description"
-                    value={jobDescription}
-                    onChange={(e) => setJobDescription(e.target.value)}
-                    placeholder="Paste job description here..."
-                    rows={6}
-                />
-                <Button onClick={handleAnalyzeClick} disabled={isAnalyzing}>
-                    {isAnalyzing ? 'Analyzing...' : 'Analyze My Resume'}
-                </Button>
-                {isAnalyzing && <Progress value={undefined} className="w-full" />}
-                 {analysisResult && (
-                    <div className="space-y-6 pt-4">
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>ATS Match Report</CardTitle>
-                            </CardHeader>
-                            <CardContent className="space-y-4">
-                                <div>
-                                    <Label>Overall Score: {analysisResult.ats_match_report.section_score_percent}%</Label>
-                                    <Progress value={analysisResult.ats_match_report.section_score_percent} className="w-full" />
-                                </div>
-                                <div>
-                                    <h4 className="font-semibold mb-2">Top Keywords Required</h4>
-                                    <div className="flex flex-wrap gap-2">
-                                        {analysisResult.ats_match_report.top_keywords_required.map((keyword, i) => (
-                                            <span key={`keyword-${i}`} className="bg-secondary text-secondary-foreground text-xs font-medium me-2 px-2.5 py-0.5 rounded-full">
-                                                {keyword}
-                                            </span>
-                                        ))}
-                                    </div>
-                                </div>
-                            </CardContent>
-                        </Card>
-                        <Card>
-                          <CardHeader><CardTitle>Keyword Match Details</CardTitle></CardHeader>
-                          <CardContent>
-                            <ul className="space-y-2">
-                              {analysisResult.ats_match_report.keyword_match_detail.map((skill, i) => (
-                                <li key={`skill-match-${i}`} className="flex items-start text-sm">
-                                  {skill.is_present ? <CircleCheck className="h-4 w-4 text-green-500 mr-2 mt-0.5 shrink-0" /> : <CircleX className="h-4 w-4 text-red-500 mr-2 mt-0.5 shrink-0" />}
-                                  <div>
-                                    <span className="font-semibold">{skill.keyword}: </span>
-                                    <span>Suggested Section: {skill.suggested_section}</span>
-                                  </div>
-                                </li>
-                              ))}
-                            </ul>
-                          </CardContent>
-                        </Card>
-                         <Card>
-                            <CardHeader><CardTitle>AI Content Suggestions</CardTitle></CardHeader>
-                            <CardContent className="space-y-4">
-                                <div>
-                                    <h4 className="font-semibold mb-2 flex items-center"><Lightbulb className="h-4 w-4 mr-2" />Rewritten Summary/Bullets</h4>
-                                    <ul className="list-disc list-inside text-sm space-y-1 bg-blue-50 p-3 rounded-md">
-                                        {analysisResult.ai_content_suggestions.rewritten_summary_or_bullets.map((s, i) => <li key={`suggestion-${i}`}>{s}</li>)}
-                                    </ul>
-                                </div>
-                                <div>
-                                    <h4 className="font-semibold mb-2 flex items-center">Next Step Advice</h4>
-                                    <p className="text-sm bg-amber-50 p-3 rounded-md">{analysisResult.ai_content_suggestions.next_step_advice}</p>
-                                </div>
-                            </CardContent>
-                        </Card>
-                        <Card>
-                            <CardHeader><CardTitle>Interview Prep</CardTitle></CardHeader>
-                            <CardContent className="space-y-4">
-                                {analysisResult.interview_prep.map((prep, i) => (
-                                    <div key={`prep-${i}`} className="text-sm p-3 bg-gray-50 rounded-md border">
-                                        <p className="font-semibold flex items-center mb-1"><HelpCircle className="h-4 w-4 mr-2" />{prep.question}</p>
-                                        <p className="text-xs text-gray-600">
-                                            <span className="font-bold">Focus Skill:</span> {prep.focus_skill}
-                                        </p>
-                                    </div>
-                                ))}
-                            </CardContent>
-                        </Card>
-                    </div>
-                )}
-            </CardContent>
-          </Card>
-          
-          <Card className="mb-6">
-            <CardHeader>
-              <CardTitle>Style</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                <div>
-                  <Label htmlFor="template">Template</Label>
-                  <select id="template" value={selectedTemplate.template_id} onChange={handleTemplateChange} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
-                      {templates.map(t => <option key={t.template_id} value={t.template_id}>{t.style_category} - {t.description}</option>)}
-                  </select>
-                </div>
-                <div>
-                    <Label htmlFor="font-family">Font</Label>
-                    <select id="font-family" value={fontFamily} onChange={(e) => setFontFamily(e.target.value)} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
-                        {Object.entries(fonts).map(([groupName, fontList]) => (
-                            <optgroup label={groupName} key={groupName}>
-                                {fontList.map(f => <option key={f} value={f}>{f}</option>)}
-                            </optgroup>
-                        ))}
-                    </select>
-                </div>
-                <div>
-                  <Label htmlFor="accent-color">Accent Color</Label>
-                  <Input id="accent-color" type="color" value={accentColor} onChange={(e) => setAccentColor(e.target.value)} />
-                </div>
-                 <div>
-                    <div className="flex items-center space-x-2">
-                        <input type="checkbox" id="show-borders" checked={showBorders} onChange={(e) => setShowBorders(e.target.checked)} />
-                        <Label htmlFor="show-borders">Show Borders</Label>
-                    </div>
-                </div>
-            </CardContent>
-          </Card>
-
-          <Card className="mb-6">
-            <CardHeader>
-              <CardTitle>Contact</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <Label htmlFor="profile_picture_upload">Profile Picture</Label>
-                <label htmlFor="profile_picture_upload" className="w-full border-2 border-dashed border-gray-300 rounded-md p-4 flex flex-col items-center justify-center cursor-pointer hover:bg-gray-100">
-                    <Upload className="h-8 w-8 text-gray-400 mb-2" />
-                    <span className="text-sm text-gray-500">Click to upload a photo</span>
-                    <Input id="profile_picture_upload" type="file" className="hidden" accept="image/*" onChange={handlePhotoUpload} />
-                </label>
-                {resumeData.profile_picture && (
-                    <div className="mt-4">
-                        <img src={resumeData.profile_picture} alt="Profile" className="h-24 w-24 rounded-full object-cover mx-auto"/>
-                    </div>
-                )}
-              </div>
-              <div>
-                <Label htmlFor="name">Name</Label>
-                <Input id="name" value={resumeData.name} onChange={handleInputChange} placeholder="John Doe" />
-              </div>
-              <div>
-                <Label htmlFor="contact.email">Email</Label>
-                <Input id="contact.email" type="email" value={resumeData.contact.email} onChange={handleInputChange} placeholder="john.doe@example.com" />
-              </div>
-              <div>
-                <Label htmlFor="contact.phone">Phone</Label>
-                <Input id="contact.phone" value={resumeData.contact.phone} onChange={handleInputChange} placeholder="(123) 456-7890" />
-              </div>
-               <div>
-                <Label htmlFor="contact.location">Location</Label>
-                <Input id="contact.location" value={resumeData.contact.location} onChange={handleInputChange} placeholder="San Francisco, CA" />
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="mb-6">
-            <CardHeader>
-              <CardTitle>Summary</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div>
-                <Textarea id="summary" value={resumeData.summary} onChange={handleInputChange} placeholder="A brief summary about yourself..." />
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="mb-6">
-            <CardHeader>
-              <CardTitle>Skills</CardTitle>
-            </CardHeader>
-            <CardContent>
-                <Textarea id="skills" value={resumeData.skills.join(', ')} onChange={handleInputChange} placeholder="Enter skills separated by commas" />
-            </CardContent>
-          </Card>
-          
-          <Card className="mb-6">
-            <CardHeader>
-              <CardTitle>Education</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {resumeData.education.map((edu, index) => (
-                <div key={index} className="space-y-2 border p-4 rounded-md">
-                   <div>
-                    <Label htmlFor={`institution-${index}`}>Institution</Label>
-                    <Input id={`institution-${index}`} name="institution" value={edu.institution} onChange={(e) => handleEducationChange(e, index)} placeholder="MIT" />
-                  </div>
-                  <div>
-                    <Label htmlFor={`qualification-${index}`}>Qualification</Label>
-                    <Input id={`qualification-${index}`} name="qualification" value={edu.qualification} onChange={(e) => handleEducationChange(e, index)} placeholder="M.Sc. Computer Science" />
-                  </div>
-                  <div>
-                    <Label htmlFor={`location-${index}`}>Location</Label>
-                    <Input id={`location-${index}`} name="location" value={edu.location} onChange={(e) => handleEducationChange(e, index)} placeholder="Cambridge, MA" />
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                        <Label>Start Date</Label>
-                        <div className='flex gap-2'>
-                          <select name="start_month" value={edu.start_month} onChange={(e) => handleEducationChange(e, index)} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
-                            {months.map(m => <option key={m} value={m}>{m}</option>)}
-                          </select>
-                          <select name="start_year" value={edu.start_year} onChange={(e) => handleEducationChange(e, index)} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
-                            {years.map(y => <option key={y} value={y}>{y}</option>)}
-                          </select>
-                        </div>
-                    </div>
-                    <div>
-                        <Label>End Date</Label>
-                        <div className='flex gap-2'>
-                          <select name="end_month" value={edu.end_month} onChange={(e) => handleEducationChange(e, index)} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
-                            <option value="Present">Present</option>
-                            {months.map(m => <option key={m} value={m}>{m}</option>)}
-                          </select>
-                          <select name="end_year" value={edu.end_year} onChange={(e) => handleEducationChange(e, index)} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
-                            <option value="Present">Present</option>
-                            {years.map(y => <option key={y} value={y}>{y}</option>)}
-                          </select>
-                        </div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-              <Button onClick={addEducation} variant="outline">Add Education</Button>
-            </CardContent>
-          </Card>
-          
-          <Card className="mb-6">
-            <CardHeader>
-              <CardTitle>Experience</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {resumeData.experience.map((exp, index) => (
-                <div key={index} className="space-y-2 border p-4 rounded-md">
-                   <div>
-                    <Label htmlFor={`job_title-${index}`}>Job Title</Label>
-                    <Input id={`job_title-${index}`} name="job_title" value={exp.job_title} onChange={(e) => handleExperienceChange(e, index)} placeholder="Software Engineer" />
-                  </div>
-                  <div>
-                    <Label htmlFor={`company-${index}`}>Company</Label>
-                    <Input id={`company-${index}`} name="company" value={exp.company} onChange={(e) => handleExperienceChange(e, index)} placeholder="Acme Inc." />
-                  </div>
-                  <div>
-                    <Label htmlFor={`location-${index}`}>Location</Label>
-                    <Input id={`location-${index}`} name="location" value={exp.location} onChange={(e) => handleExperienceChange(e, index)} placeholder="San Francisco, CA" />
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                        <Label>Start Date</Label>
-                        <div className='flex gap-2'>
-                          <select name="start_month" value={exp.start_month} onChange={(e) => handleExperienceChange(e, index)} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
-                            {months.map(m => <option key={m} value={m}>{m}</option>)}
-                          </select>
-                          <select name="start_year" value={exp.start_year} onChange={(e) => handleExperienceChange(e, index)} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
-                            {years.map(y => <option key={y} value={y}>{y}</option>)}
-                          </select>
-                        </div>
-                    </div>
-                    <div>
-                        <Label>End Date</Label>
-                        <div className='flex gap-2'>
-                          <select name="end_month" value={exp.end_month} onChange={(e) => handleExperienceChange(e, index)} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
-                            <option value="Present">Present</option>
-                            {months.map(m => <option key={m} value={m}>{m}</option>)}
-                          </select>
-                          <select name="end_year" value={exp.end_year} onChange={(e) => handleExperienceChange(e, index)} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
-                            <option value="Present">Present</option>
-                            {years.map(y => <option key={y} value={y}>{y}</option>)}
-                          </select>
-                        </div>
-                    </div>
-                  </div>
-                   <div>
-                    <Label htmlFor={`responsibilities-${index}`}>Responsibilities</Label>
-                    <Textarea id={`responsibilities-${index}`} name="responsibilities" value={(exp.responsibilities || []).join('\n')} onChange={(e) => handleExperienceChange(e, index)} placeholder="Describe your role and achievements, one per line." />
-                  </div>
-                </div>
-              ))}
-              <Button onClick={addExperience} variant="outline">Add Experience</Button>
-            </CardContent>
-          </Card>
-          
-          <Card className="mb-6">
-            <CardHeader>
-              <CardTitle>Languages</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {resumeData.languages.map((lang, index) => (
-                <div key={index} className="space-y-2 border p-4 rounded-md relative">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <Label>Language</Label>
-                      <select 
-                        value={lang.language} 
-                        onChange={(e) => handleLanguageChange(index, 'language', e.target.value)}
-                        className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-                      >
-                        {availableLanguages.map(l => <option key={l} value={l}>{l}</option>)}
-                      </select>
-                    </div>
-                    <div>
-                      <Label>Proficiency</Label>
-                      <select 
-                        value={lang.proficiency_level_name} 
-                        onChange={(e) => handleLanguageChange(index, 'proficiency_level_name', e.target.value)}
-                        className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-                      >
-                        {proficiencyScale.map(p => <option key={p.level_name} value={p.level_name}>{p.level_name}</option>)}
-                      </select>
-                    </div>
-                  </div>
-                   <Button variant="ghost" size="icon" className="absolute top-2 right-2" onClick={() => removeLanguage(index)}>
-                      <Trash2 className="h-4 w-4 text-red-500" />
+            <Card className="mb-6">
+              <CardHeader>
+                  <CardTitle>AI-Powered Analysis</CardTitle>
+                  <CardDescription>Paste a job description below to get an ATS match report and content suggestions.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                  <Textarea 
+                      id="job-description"
+                      value={jobDescription}
+                      onChange={(e) => setJobDescription(e.target.value)}
+                      placeholder="Paste job description here..."
+                      rows={6}
+                  />
+                  <Button onClick={handleAnalyzeClick} disabled={isAnalyzing}>
+                      {isAnalyzing ? 'Analyzing...' : 'Analyze My Resume'}
                   </Button>
+                  {isAnalyzing && <Progress value={undefined} className="w-full" />}
+                  {analysisResult && (
+                      <div className="space-y-6 pt-4">
+                          <div className='flex justify-between items-center'>
+                              <h3 className='text-xl font-semibold'>Analysis Results</h3>
+                              <Button onClick={handleGenerateCoverLetter} variant="secondary">Generate Cover Letter</Button>
+                          </div>
+                          <Card>
+                              <CardHeader>
+                                  <CardTitle>ATS Match Report</CardTitle>
+                              </CardHeader>
+                              <CardContent className="space-y-4">
+                                  <div>
+                                      <Label>Overall Score: {analysisResult.ats_match_report.section_score_percent}%</Label>
+                                      <Progress value={analysisResult.ats_match_report.section_score_percent} className="w-full" />
+                                  </div>
+                                  <div>
+                                      <h4 className="font-semibold mb-2">Top Keywords Required</h4>
+                                      <div className="flex flex-wrap gap-2">
+                                          {analysisResult.ats_match_report.top_keywords_required.map((keyword, i) => (
+                                              <span key={`keyword-${i}`} className="bg-secondary text-secondary-foreground text-xs font-medium me-2 px-2.5 py-0.5 rounded-full">
+                                                  {keyword}
+                                              </span>
+                                          ))}
+                                      </div>
+                                  </div>
+                              </CardContent>
+                          </Card>
+                          <Card>
+                            <CardHeader><CardTitle>Keyword Match Details</CardTitle></CardHeader>
+                            <CardContent>
+                              <ul className="space-y-2">
+                                {analysisResult.ats_match_report.keyword_match_detail.map((skill, i) => (
+                                  <li key={`skill-match-${i}`} className="flex items-start text-sm">
+                                    {skill.is_present ? <CircleCheck className="h-4 w-4 text-green-500 mr-2 mt-0.5 shrink-0" /> : <CircleX className="h-4 w-4 text-red-500 mr-2 mt-0.5 shrink-0" />}
+                                    <div>
+                                      <span className="font-semibold">{skill.keyword}: </span>
+                                      <span>Suggested Section: {skill.suggested_section}</span>
+                                    </div>
+                                  </li>
+                                ))}
+                              </ul>
+                            </CardContent>
+                          </Card>
+                          <Card>
+                              <CardHeader><CardTitle>AI Content Suggestions</CardTitle></CardHeader>
+                              <CardContent className="space-y-4">
+                                  <div>
+                                      <h4 className="font-semibold mb-2 flex items-center"><Lightbulb className="h-4 w-4 mr-2" />Rewritten Summary/Bullets</h4>
+                                      <ul className="list-disc list-inside text-sm space-y-1 bg-blue-50 p-3 rounded-md">
+                                          {analysisResult.ai_content_suggestions.rewritten_summary_or_bullets.map((s, i) => <li key={`suggestion-${i}`}>{s}</li>)}
+                                      </ul>
+                                  </div>
+                                  <div>
+                                      <h4 className="font-semibold mb-2 flex items-center">Next Step Advice</h4>
+                                      <p className="text-sm bg-amber-50 p-3 rounded-md">{analysisResult.ai_content_suggestions.next_step_advice}</p>
+                                  </div>
+                              </CardContent>
+                          </Card>
+                          <Card>
+                              <CardHeader><CardTitle>Interview Prep</CardTitle></CardHeader>
+                              <CardContent className="space-y-4">
+                                  {analysisResult.interview_prep.map((prep, i) => (
+                                      <div key={`prep-${i}`} className="text-sm p-3 bg-gray-50 rounded-md border">
+                                          <p className="font-semibold flex items-center mb-1"><HelpCircle className="h-4 w-4 mr-2" />{prep.question}</p>
+                                          <p className="text-xs text-gray-600">
+                                              <span className="font-bold">Focus Skill:</span> {prep.focus_skill}
+                                          </p>
+                                      </div>
+                                  ))}
+                              </CardContent>
+                          </Card>
+                      </div>
+                  )}
+              </CardContent>
+            </Card>
+            
+            <Card className="mb-6">
+              <CardHeader>
+                <CardTitle>Style</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                  <div>
+                    <Label htmlFor="template">Template</Label>
+                    <select id="template" value={selectedTemplate.template_id} onChange={handleTemplateChange} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+                        {templates.map(t => <option key={t.template_id} value={t.template_id}>{t.style_category} - {t.description}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                      <Label htmlFor="font-family">Font</Label>
+                      <select id="font-family" value={fontFamily} onChange={(e) => setFontFamily(e.target.value)} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+                          {Object.entries(fonts).map(([groupName, fontList]) => (
+                              <optgroup label={groupName} key={groupName}>
+                                  {fontList.map(f => <option key={f} value={f}>{f}</option>)}
+                              </optgroup>
+                          ))}
+                      </select>
+                  </div>
+                  <div>
+                    <Label htmlFor="accent-color">Accent Color</Label>
+                    <Input id="accent-color" type="color" value={accentColor} onChange={(e) => setAccentColor(e.target.value)} />
+                  </div>
+                  <div>
+                      <div className="flex items-center space-x-2">
+                          <input type="checkbox" id="show-borders" checked={showBorders} onChange={(e) => setShowBorders(e.target.checked)} />
+                          <Label htmlFor="show-borders">Show Borders</Label>
+                      </div>
+                  </div>
+              </CardContent>
+            </Card>
+
+            <Card className="mb-6">
+              <CardHeader>
+                <CardTitle>Contact</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <Label htmlFor="profile_picture_upload">Profile Picture</Label>
+                  <label htmlFor="profile_picture_upload" className="w-full border-2 border-dashed border-gray-300 rounded-md p-4 flex flex-col items-center justify-center cursor-pointer hover:bg-gray-100">
+                      <Upload className="h-8 w-8 text-gray-400 mb-2" />
+                      <span className="text-sm text-gray-500">Click to upload a photo</span>
+                      <Input id="profile_picture_upload" type="file" className="hidden" accept="image/*" onChange={handlePhotoUpload} />
+                  </label>
+                  {resumeData.profile_picture && (
+                      <div className="mt-4">
+                          <img src={resumeData.profile_picture} alt="Profile" className="h-24 w-24 rounded-full object-cover mx-auto"/>
+                      </div>
+                  )}
                 </div>
-              ))}
-              <Button onClick={addLanguage} variant="outline">Add Language</Button>
-            </CardContent>
-          </Card>
+                <div>
+                  <Label htmlFor="name">Name</Label>
+                  <Input id="name" value={resumeData.name} onChange={handleInputChange} placeholder="John Doe" />
+                </div>
+                <div>
+                  <Label htmlFor="contact.email">Email</Label>
+                  <Input id="contact.email" type="email" value={resumeData.contact.email} onChange={handleInputChange} placeholder="john.doe@example.com" />
+                </div>
+                <div>
+                  <Label htmlFor="contact.phone">Phone</Label>
+                  <Input id="contact.phone" value={resumeData.contact.phone} onChange={handleInputChange} placeholder="(123) 456-7890" />
+                </div>
+                <div>
+                  <Label htmlFor="contact.location">Location</Label>
+                  <Input id="contact.location" value={resumeData.contact.location} onChange={handleInputChange} placeholder="San Francisco, CA" />
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="mb-6">
+              <CardHeader>
+                <CardTitle>Summary</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div>
+                  <Textarea id="summary" value={resumeData.summary} onChange={handleInputChange} placeholder="A brief summary about yourself..." />
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="mb-6">
+              <CardHeader>
+                <CardTitle>Skills</CardTitle>
+              </CardHeader>
+              <CardContent>
+                  <Textarea id="skills" value={resumeData.skills.join(', ')} onChange={handleInputChange} placeholder="Enter skills separated by commas" />
+              </CardContent>
+            </Card>
+            
+            <Card className="mb-6">
+              <CardHeader>
+                <CardTitle>Education</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {resumeData.education.map((edu, index) => (
+                  <div key={index} className="space-y-2 border p-4 rounded-md relative">
+                    <Button variant="ghost" size="icon" className="absolute top-2 right-2" onClick={() => removeEducation(index)}>
+                      <Trash2 className="h-4 w-4 text-red-500" />
+                    </Button>
+                    <div>
+                      <Label htmlFor={`institution-${index}`}>Institution</Label>
+                      <Input id={`institution-${index}`} name="institution" value={edu.institution} onChange={(e) => handleEducationChange(e, index)} placeholder="MIT" />
+                    </div>
+                    <div>
+                      <Label htmlFor={`qualification-${index}`}>Qualification</Label>
+                      <Input id={`qualification-${index}`} name="qualification" value={edu.qualification} onChange={(e) => handleEducationChange(e, index)} placeholder="M.Sc. Computer Science" />
+                    </div>
+                    <div>
+                      <Label htmlFor={`location-${index}`}>Location</Label>
+                      <Input id={`location-${index}`} name="location" value={edu.location} onChange={(e) => handleEducationChange(e, index)} placeholder="Cambridge, MA" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                          <Label>Start Date</Label>
+                          <div className='flex gap-2'>
+                            <select name="start_month" value={edu.start_month} onChange={(e) => handleEducationChange(e, index)} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+                              {months.map(m => <option key={m} value={m}>{m}</option>)}
+                            </select>
+                            <select name="start_year" value={edu.start_year} onChange={(e) => handleEducationChange(e, index)} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+                              {years.map(y => <option key={y} value={y}>{y}</option>)}
+                            </select>
+                          </div>
+                      </div>
+                      <div>
+                          <Label>End Date</Label>
+                          <div className='flex gap-2'>
+                            <select name="end_month" value={edu.end_month} onChange={(e) => handleEducationChange(e, index)} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+                              <option value="Present">Present</option>
+                              {months.map(m => <option key={m} value={m}>{m}</option>)}
+                            </select>
+                            <select name="end_year" value={edu.end_year} onChange={(e) => handleEducationChange(e, index)} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+                              <option value="Present">Present</option>
+                              {years.map(y => <option key={y} value={y}>{y}</option>)}
+                            </select>
+                          </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                <Button onClick={addEducation} variant="outline">Add Education</Button>
+              </CardContent>
+            </Card>
+            
+            <Card className="mb-6">
+              <CardHeader>
+                <CardTitle>Experience</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {resumeData.experience.map((exp, index) => (
+                  <div key={index} className="space-y-2 border p-4 rounded-md relative">
+                    <Button variant="ghost" size="icon" className="absolute top-2 right-2" onClick={() => removeExperience(index)}>
+                      <Trash2 className="h-4 w-4 text-red-500" />
+                    </Button>
+                    <div>
+                      <Label htmlFor={`job_title-${index}`}>Job Title</Label>
+                      <Input id={`job_title-${index}`} name="job_title" value={exp.job_title} onChange={(e) => handleExperienceChange(e, index)} placeholder="Software Engineer" />
+                    </div>
+                    <div>
+                      <Label htmlFor={`company-${index}`}>Company</Label>
+                      <Input id={`company-${index}`} name="company" value={exp.company} onChange={(e) => handleExperienceChange(e, index)} placeholder="Acme Inc." />
+                    </div>
+                    <div>
+                      <Label htmlFor={`location-${index}`}>Location</Label>
+                      <Input id={`location-${index}`} name="location" value={exp.location} onChange={(e) => handleExperienceChange(e, index)} placeholder="San Francisco, CA" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                          <Label>Start Date</Label>
+                          <div className='flex gap-2'>
+                            <select name="start_month" value={exp.start_month} onChange={(e) => handleExperienceChange(e, index)} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+                              {months.map(m => <option key={m} value={m}>{m}</option>)}
+                            </select>
+                            <select name="start_year" value={exp.start_year} onChange={(e) => handleExperienceChange(e, index)} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+                              {years.map(y => <option key={y} value={y}>{y}</option>)}
+                            </select>
+                          </div>
+                      </div>
+                      <div>
+                          <Label>End Date</Label>
+                          <div className='flex gap-2'>
+                            <select name="end_month" value={exp.end_month} onChange={(e) => handleExperienceChange(e, index)} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+                              <option value="Present">Present</option>
+                              {months.map(m => <option key={m} value={m}>{m}</option>)}
+                            </select>
+                            <select name="end_year" value={exp.end_year} onChange={(e) => handleExperienceChange(e, index)} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+                              <option value="Present">Present</option>
+                              {years.map(y => <option key={y} value={y}>{y}</option>)}
+                            </select>
+                          </div>
+                      </div>
+                    </div>
+                    <div>
+                      <Label htmlFor={`responsibilities-${index}`}>Responsibilities</Label>
+                      <Textarea id={`responsibilities-${index}`} name="responsibilities" value={(exp.responsibilities || []).join('\n')} onChange={(e) => handleExperienceChange(e, index)} placeholder="Describe your role and achievements, one per line." />
+                    </div>
+                  </div>
+                ))}
+                <Button onClick={addExperience} variant="outline">Add Experience</Button>
+              </CardContent>
+            </Card>
+            
+            <Card className="mb-6">
+              <CardHeader>
+                <CardTitle>Languages</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {resumeData.languages.map((lang, index) => (
+                  <div key={index} className="space-y-2 border p-4 rounded-md relative">
+                    <Button variant="ghost" size="icon" className="absolute top-2 right-2" onClick={() => removeLanguage(index)}>
+                        <Trash2 className="h-4 w-4 text-red-500" />
+                    </Button>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label>Language</Label>
+                        <select 
+                          value={lang.language} 
+                          onChange={(e) => handleLanguageChange(index, 'language', e.target.value)}
+                          className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                        >
+                          {availableLanguages.map(l => <option key={l} value={l}>{l}</option>)}
+                        </select>
+                      </div>
+                      <div>
+                        <Label>Proficiency</Label>
+                        <select 
+                          value={lang.proficiency_level_name} 
+                          onChange={(e) => handleLanguageChange(index, 'proficiency_level_name', e.target.value)}
+                          className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                        >
+                          {proficiencyScale.map(p => <option key={p.level_name} value={p.level_name}>{p.level_name}</option>)}
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                <Button onClick={addLanguage} variant="outline">Add Language</Button>
+              </CardContent>
+            </Card>
 
 
+          </div>
+        </div>
+        
+        <div className="p-8 bg-gray-100 dark:bg-black overflow-y-auto">
+          <div 
+            className="max-w-4xl mx-auto"
+            style={{ fontFamily: `'${fontFamily}', sans-serif` }}
+          >
+            {renderCurrentTemplate()}
+          </div>
         </div>
       </div>
-      
-      <div className="p-8 bg-white dark:bg-black overflow-y-auto">
-        <div 
-          className="max-w-4xl mx-auto"
-          style={{ fontFamily: `'${fontFamily}', sans-serif` }}
-        >
-          {renderCurrentTemplate()}
+
+      {showCoverLetterModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <Card className="w-full max-w-3xl h-[80vh] flex flex-col">
+                <CardHeader className='flex-row justify-between items-center'>
+                    <CardTitle>Generated Cover Letter</CardTitle>
+                    <Button variant="ghost" size="icon" onClick={() => setShowCoverLetterModal(false)}>
+                        <X className="h-5 w-5" />
+                    </Button>
+                </CardHeader>
+                <CardContent className='flex-grow'>
+                    {isGeneratingCoverLetter ? (
+                        <div className="flex flex-col items-center justify-center h-full">
+                            <p className="mb-4">Generating your personalized cover letter...</p>
+                            <Progress value={undefined} className="w-1/2" />
+                        </div>
+                    ) : (
+                        <Textarea 
+                            value={coverLetterContent} 
+                            onChange={(e) => setCoverLetterContent(e.target.value)}
+                            className="w-full h-full resize-none"
+                            placeholder="Your generated cover letter will appear here."
+                        />
+                    )}
+                </CardContent>
+                <div className='p-6 pt-0 flex justify-end'>
+                    <Button onClick={() => navigator.clipboard.writeText(coverLetterContent)} disabled={isGeneratingCoverLetter}>
+                        Copy to Clipboard
+                    </Button>
+                </div>
+            </Card>
         </div>
-      </div>
-    </div>
+      )}
+    </>
   );
 }
-
-    
