@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import { analyzeResume, type ATSAnalysis } from '@/ai/flows/analyze-resume';
-import { CircleCheck, CircleX, Lightbulb, Upload, HelpCircle } from 'lucide-react';
+import { CircleCheck, CircleX, Lightbulb, Upload, HelpCircle, Star, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const years = Array.from({ length: 50 }, (_, i) => (new Date().getFullYear() - i).toString());
@@ -31,10 +31,6 @@ const templates = [
       font_suggestions: {
         header_font: "Georgia", // Classic Serif
         body_font: "Times New Roman"
-      },
-      design_elements: {
-        border_style: "Minimal Section Dividers",
-        border_color: "#CCCCCC"
       }
     },
     {
@@ -50,10 +46,6 @@ const templates = [
       font_suggestions: {
         header_font: "Garamond",
         body_font: "Arial"
-      },
-      design_elements: {
-        border_style: "Small Left-aligned Icon Line",
-        border_color: "#DDDDDD"
       }
     },
     {
@@ -69,9 +61,6 @@ const templates = [
       font_suggestions: {
         header_font: "Open Sans", // Modern Sans-serif
         body_font: "Lato"
-      },
-      design_elements: {
-        border_style: "None"
       }
     },
     {
@@ -87,9 +76,6 @@ const templates = [
       font_suggestions: {
         header_font: "Roboto",
         body_font: "Lato"
-      },
-      design_elements: {
-        border_style: "None",
       }
     },
     {
@@ -105,11 +91,6 @@ const templates = [
       font_suggestions: {
         header_font: "Times New Roman", 
         body_font: "Times New Roman"
-      },
-      design_elements: {
-        layout_structure: "Traditional Single Column, Chronological Focus",
-        divider_style: "Double Horizontal Lines",
-        divider_color: "#333333"
       }
     },
     {
@@ -125,11 +106,6 @@ const templates = [
       font_suggestions: {
         header_font: "Calibri",
         body_font: "Calibri"
-      },
-      design_elements: {
-        layout_structure: "Two-Column, Left Margin for Dates/Titles",
-        divider_style: "Light Gray Boxes/Containers Around Sections",
-        divider_color: "#E0E0E0"
       }
     }
   ];
@@ -138,6 +114,19 @@ const fonts = {
     "Serif": ["Times New Roman", "Georgia", "Garamond", "Palatino Linotype", "Cambria"],
     "Sans-Serif": ["Arial", "Calibri", "Lato", "Open Sans", "Roboto"]
 };
+
+const availableLanguages = [
+  "English", "Spanish", "French", "German", "Mandarin Chinese", 
+  "Arabic", "Afrikaans", "Russian", "IsiZulu", "IsiXhosa", "Italian"
+];
+
+const proficiencyScale = [
+  { level_name: "Basic Proficiency", star_rating: 1 },
+  { level_name: "Limited Working Proficiency", star_rating: 2 },
+  { level_name: "Professional Working Proficiency", star_rating: 3 },
+  { level_name: "Full Professional Proficiency", star_rating: 4 },
+  { level_name: "Native or Bilingual Proficiency", star_rating: 5 }
+];
 
 export default function ResumeBuilderPage() {
   const [resumeData, setResumeData] = useState({
@@ -172,6 +161,10 @@ export default function ResumeBuilderPage() {
         responsibilities: ['Developed and maintained web applications using React and Node.js.'],
         location: 'San Francisco, CA',
       }
+    ],
+    languages: [
+      { language: 'English', proficiency_level_name: 'Native or Bilingual Proficiency', star_rating: 5 },
+      { language: 'Spanish', proficiency_level_name: 'Professional Working Proficiency', star_rating: 3 }
     ]
   });
   const [jobDescription, setJobDescription] = useState('');
@@ -216,7 +209,6 @@ export default function ResumeBuilderPage() {
     }
   };
 
-
   const handleEducationChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>, index: number) => {
     const { name, value } = e.target;
     const newEducation = [...resumeData.education];
@@ -254,6 +246,32 @@ export default function ResumeBuilderPage() {
       ]
     }));
   };
+
+  const handleLanguageChange = (index: number, field: 'language' | 'proficiency_level_name', value: string) => {
+    const newLanguages = [...resumeData.languages];
+    const proficiency = proficiencyScale.find(p => p.level_name === value);
+    (newLanguages[index] as any)[field] = value;
+    if (field === 'proficiency_level_name' && proficiency) {
+      newLanguages[index].star_rating = proficiency.star_rating;
+    }
+    setResumeData(prev => ({ ...prev, languages: newLanguages }));
+  };
+
+  const addLanguage = () => {
+    setResumeData(prev => ({
+      ...prev,
+      languages: [
+        ...prev.languages,
+        { language: 'English', proficiency_level_name: 'Basic Proficiency', star_rating: 1 }
+      ]
+    }));
+  };
+
+  const removeLanguage = (index: number) => {
+    const newLanguages = resumeData.languages.filter((_, i) => i !== index);
+    setResumeData(prev => ({ ...prev, languages: newLanguages }));
+  };
+
 
   const handleAnalyzeClick = async () => {
     if (!jobDescription) {
@@ -327,7 +345,7 @@ export default function ResumeBuilderPage() {
             ))}
         </section>
         
-        <section>
+        <section className='mb-6'>
             <h3 className="font-bold text-lg mb-2 border-b-2" style={{ borderColor: accentColor, color: accentColor, fontFamily: `'${selectedTemplate.font_suggestions.header_font}', serif` }}>Education</h3>
             {resumeData.education.map((edu, i) => (
             <div key={`edu-${i}`} className="text-sm mb-2 text-gray-700">
@@ -337,6 +355,16 @@ export default function ResumeBuilderPage() {
                 </div>
                 <p>{edu.institution} | {edu.location}</p>
             </div>
+            ))}
+        </section>
+
+        <section>
+            <h3 className="font-bold text-lg mb-2 border-b-2" style={{ borderColor: accentColor, color: accentColor, fontFamily: `'${selectedTemplate.font_suggestions.header_font}', serif` }}>Languages</h3>
+            {resumeData.languages.map((lang, i) => (
+                <div key={`lang-${i}`} className="text-sm mb-2 text-gray-700">
+                    <span className="font-semibold">{lang.language}: </span>
+                    <span>{lang.proficiency_level_name}</span>
+                </div>
             ))}
         </section>
     </div>
@@ -365,8 +393,18 @@ export default function ResumeBuilderPage() {
                 <p className="text-sm mb-4">{resumeData.contact.location}</p>
 
                 <h3 className="font-bold text-lg mb-2 border-b-2" style={{ borderColor: 'rgba(255,255,255,0.5)', fontFamily: `'${selectedTemplate.font_suggestions.header_font}', serif` }}>Skills</h3>
-                <ul className="text-sm space-y-1">
+                <ul className="text-sm space-y-1 mb-4">
                     {resumeData.skills.map(skill => <li key={skill}>{skill}</li>)}
+                </ul>
+
+                <h3 className="font-bold text-lg mb-2 border-b-2" style={{ borderColor: 'rgba(255,255,255,0.5)', fontFamily: `'${selectedTemplate.font_suggestions.header_font}', serif` }}>Languages</h3>
+                <ul className="text-sm space-y-1">
+                    {resumeData.languages.map((lang, i) => (
+                        <li key={`lang-mod-${i}`}>
+                            <span className="font-semibold">{lang.language}</span>
+                            <p className="text-xs opacity-80">{lang.proficiency_level_name}</p>
+                        </li>
+                    ))}
                 </ul>
             </div>
         </aside>
@@ -462,7 +500,7 @@ export default function ResumeBuilderPage() {
             ))}
         </section>
         
-        <section>
+        <section className='mb-6'>
             <h3 className="font-bold text-lg mb-2 border-b-2" style={{ borderColor: accentColor, color: accentColor, fontFamily: `'${selectedTemplate.font_suggestions.header_font}', serif` }}>Education</h3>
             {resumeData.education.map((edu, i) => (
             <div key={`edu-${i}`} className="text-sm mb-2 text-gray-700">
@@ -472,6 +510,29 @@ export default function ResumeBuilderPage() {
                 </div>
                 <p>{edu.institution} | {edu.location}</p>
             </div>
+            ))}
+        </section>
+        
+        <section>
+            <h3 className="font-bold text-lg mb-2 border-b-2" style={{ borderColor: accentColor, color: accentColor, fontFamily: `'${selectedTemplate.font_suggestions.header_font}', serif` }}>Languages</h3>
+             {resumeData.languages.map((lang, i) => (
+                <div key={`lang-formal-${i}`} className="text-sm mb-2 text-gray-700 flex justify-between">
+                    <span className="font-semibold">{lang.language}</span>
+                    <div className="flex items-center">
+                        <span className="text-xs mr-2">{lang.proficiency_level_name}</span>
+                        <div className="flex">
+                            {Array.from({length: 5}).map((_, starIndex) => (
+                                <Star 
+                                    key={starIndex} 
+                                    className={cn(
+                                        "h-3 w-3", 
+                                        starIndex < lang.star_rating ? "text-amber-400 fill-amber-400" : "text-gray-300"
+                                    )} 
+                                />
+                            ))}
+                        </div>
+                    </div>
+                </div>
             ))}
         </section>
     </div>
@@ -780,6 +841,45 @@ export default function ResumeBuilderPage() {
               <Button onClick={addExperience} variant="outline">Add Experience</Button>
             </CardContent>
           </Card>
+          
+          <Card className="mb-6">
+            <CardHeader>
+              <CardTitle>Languages</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {resumeData.languages.map((lang, index) => (
+                <div key={index} className="space-y-2 border p-4 rounded-md relative">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label>Language</Label>
+                      <select 
+                        value={lang.language} 
+                        onChange={(e) => handleLanguageChange(index, 'language', e.target.value)}
+                        className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                      >
+                        {availableLanguages.map(l => <option key={l} value={l}>{l}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <Label>Proficiency</Label>
+                      <select 
+                        value={lang.proficiency_level_name} 
+                        onChange={(e) => handleLanguageChange(index, 'proficiency_level_name', e.target.value)}
+                        className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                      >
+                        {proficiencyScale.map(p => <option key={p.level_name} value={p.level_name}>{p.level_name}</option>)}
+                      </select>
+                    </div>
+                  </div>
+                   <Button variant="ghost" size="icon" className="absolute top-2 right-2" onClick={() => removeLanguage(index)}>
+                      <Trash2 className="h-4 w-4 text-red-500" />
+                  </Button>
+                </div>
+              ))}
+              <Button onClick={addLanguage} variant="outline">Add Language</Button>
+            </CardContent>
+          </Card>
+
 
         </div>
       </div>
