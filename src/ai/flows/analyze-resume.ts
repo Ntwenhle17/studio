@@ -31,31 +31,7 @@ export type ATSAnalysis = z.infer<typeof ATSAnalysisSchema>;
 
 export async function analyzeResume(input: { resume: any; jobDescription: string; }): Promise<ATSAnalysis> {
   // Convert resume object to a string for the prompt
-  const resumeAsText = `
-    Name: ${input.resume.name}
-    Contact: ${input.resume.contact?.email || ''}, ${input.resume.contact?.phone || ''}, ${input.resume.contact?.location || ''}
-    
-    Summary:
-    ${input.resume.summary}
-
-    Skills:
-    ${(input.resume.skills || []).join(', ')}
-
-    Experience:
-    ${(input.resume.experience || []).map((exp: any) => `
-      - Title: ${exp.job_title} at ${exp.company}
-        (${exp.start_month} ${exp.start_year} - ${exp.end_month} ${exp.end_year})
-        Location: ${exp.location}
-        Responsibilities: ${(exp.responsibilities || []).join(', ')}
-    `).join('')}
-
-    Education:
-    ${(input.resume.education || []).map((edu: any) => `
-      - ${edu.qualification} from ${edu.institution}
-        (${edu.start_month} ${edu.start_year} - ${edu.end_month} ${edu.end_year})
-        Location: ${edu.location}
-    `).join('')}
-  `;
+  const resumeAsText = JSON.stringify(input.resume, null, 2);
 
   return analyzeResumeFlow({
     resume: resumeAsText,
@@ -69,14 +45,14 @@ const prompt = ai.definePrompt({
   output: { schema: ATSAnalysisSchema },
   prompt: `
     You are an expert HR recruiter and resume analyst specializing in optimizing resumes for Applicant Tracking Systems (ATS) and preparing candidates for interviews. 
-    Your task is to analyze the provided resume against the given job description and return a detailed analysis in JSON format.
+    Your task is to analyze the provided resume against the given job description and return a detailed analysis in JSON format. The resume is provided as a JSON string.
 
     Job Description:
     ---
     {{{jobDescription}}}
     ---
 
-    Resume:
+    Resume (as JSON):
     ---
     {{{resume}}}
     ---
