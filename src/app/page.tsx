@@ -13,6 +13,7 @@ import { CircleCheck, CircleX, Lightbulb, Upload, HelpCircle, Star, Trash2, X, D
 import { cn } from '@/lib/utils';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
+import { saveAs } from 'file-saver';
 
 const years = Array.from({ length: 50 }, (_, i) => (new Date().getFullYear() - i).toString());
 const months = [
@@ -347,6 +348,31 @@ export default function ResumeBuilderPage() {
       const imgY = 0;
       pdf.addImage(imgData, 'PNG', imgX, imgY, imgWidth * ratio, imgHeight * ratio);
       pdf.save(`${resumeData.name.replace(' ', '_')}_Resume.pdf`);
+    }
+  };
+
+  const handleDownloadDoc = async () => {
+    const input = resumePreviewRef.current;
+    if (input) {
+      try {
+        const content = `
+          <!DOCTYPE html>
+          <html>
+          <head>
+          <meta charset="UTF-8">
+          <title>Resume</title>
+          </head>
+          <body>
+          ${input.innerHTML}
+          </body>
+          </html>
+        `;
+        const blob = new Blob([content], { type: 'application/msword' });
+        saveAs(blob, `${resumeData.name.replace(' ', '_')}_Resume.doc`);
+      } catch (error) {
+        console.error("Error converting to DOC:", error);
+        alert('Failed to generate DOC file.');
+      }
     }
   };
 
@@ -949,10 +975,14 @@ export default function ResumeBuilderPage() {
         
         <div className="p-8 bg-gray-100 dark:bg-black overflow-y-auto">
           <div className='max-w-4xl mx-auto'>
-            <div className='flex justify-end mb-4'>
+            <div className='flex justify-end mb-4 space-x-2'>
                 <Button onClick={handleDownloadPdf}>
                     <Download className="mr-2 h-4 w-4" />
                     Download as PDF
+                </Button>
+                <Button onClick={handleDownloadDoc} variant="outline">
+                    <Download className="mr-2 h-4 w-4" />
+                    Download as DOC
                 </Button>
             </div>
             <div 

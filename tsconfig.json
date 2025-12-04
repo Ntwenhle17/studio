@@ -25,7 +25,11 @@
       "@/*": [
         "./src/*"
       ]
-    }
+    },
+    "types": [
+      "node",
+      "file-saver"
+    ]
   },
   "include": [
     "next-env.d.ts",
