@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -9,8 +9,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import { analyzeResume, type ATSAnalysis } from '@/ai/flows/analyze-resume';
 import { generateCoverLetter } from '@/ai/flows/generate-cover-letter';
-import { CircleCheck, CircleX, Lightbulb, Upload, HelpCircle, Star, Trash2, X } from 'lucide-react';
+import { CircleCheck, CircleX, Lightbulb, Upload, HelpCircle, Star, Trash2, X, Download } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
 
 const years = Array.from({ length: 50 }, (_, i) => (new Date().getFullYear() - i).toString());
 const months = [
@@ -178,6 +180,7 @@ export default function ResumeBuilderPage() {
   const [showCoverLetterModal, setShowCoverLetterModal] = useState(false);
   const [coverLetterContent, setCoverLetterContent] = useState('');
   const [isGeneratingCoverLetter, setIsGeneratingCoverLetter] = useState(false);
+  const resumePreviewRef = useRef<HTMLDivElement>(null);
 
 
   useEffect(() => {
@@ -326,6 +329,24 @@ export default function ResumeBuilderPage() {
     const template = templates.find(t => t.template_id === e.target.value);
     if (template) {
         setSelectedTemplate(template);
+    }
+  };
+
+  const handleDownloadPdf = async () => {
+    const input = resumePreviewRef.current;
+    if (input) {
+      const canvas = await html2canvas(input, { scale: 2 });
+      const imgData = canvas.toDataURL('image/png');
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = pdf.internal.pageSize.getHeight();
+      const imgWidth = canvas.width;
+      const imgHeight = canvas.height;
+      const ratio = Math.min(pdfWidth / imgWidth, pdfHeight / imgHeight);
+      const imgX = (pdfWidth - imgWidth * ratio) / 2;
+      const imgY = 0;
+      pdf.addImage(imgData, 'PNG', imgX, imgY, imgWidth * ratio, imgHeight * ratio);
+      pdf.save(`${resumeData.name.replace(' ', '_')}_Resume.pdf`);
     }
   };
 
@@ -927,11 +948,20 @@ export default function ResumeBuilderPage() {
         </div>
         
         <div className="p-8 bg-gray-100 dark:bg-black overflow-y-auto">
-          <div 
-            className="max-w-4xl mx-auto"
-            style={{ fontFamily: `'${fontFamily}', sans-serif` }}
-          >
-            {renderCurrentTemplate()}
+          <div className='max-w-4xl mx-auto'>
+            <div className='flex justify-end mb-4'>
+                <Button onClick={handleDownloadPdf}>
+                    <Download className="mr-2 h-4 w-4" />
+                    Download as PDF
+                </Button>
+            </div>
+            <div 
+              ref={resumePreviewRef}
+              className="max-w-4xl mx-auto"
+              style={{ fontFamily: `'${fontFamily}', sans-serif` }}
+            >
+              {renderCurrentTemplate()}
+            </div>
           </div>
         </div>
       </div>

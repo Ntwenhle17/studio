@@ -21,7 +21,9 @@
     "@radix-ui/react-label": "^2.0.2",
     "@radix-ui/react-progress": "^1.0.3",
     "genkit": "^1.0.0",
-    "@genkit-ai/google-genai": "^1.0.0"
+    "@genkit-ai/google-genai": "^1.0.0",
+    "jspdf": "^2.5.1",
+    "html2canvas": "^1.4.1"
   },
   "devDependencies": {
     "typescript": "^5",
