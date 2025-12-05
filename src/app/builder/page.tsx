@@ -627,7 +627,7 @@ export default function ResumeBuilderPage() {
         default:
             return renderDefaultPreview();
     }
-  }
+  };
 
   return (
     <>
@@ -834,8 +834,7 @@ export default function ResumeBuilderPage() {
                         </div>
                         <div className="grid grid-cols-2 gap-4">
                           <div>
-                              <Label>Start Date</Label>
-                              <div className='flex gap-2'>
+                              <Label>Start Date</Label>                              <div className='flex gap-2'>
                                 <select name="start_month" value={exp.start_month} onChange={(e) => handleExperienceChange(e, index)} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
                                   {months.map(m => <option key={m} value={m}>{m}</option>)}
                                 </select>
